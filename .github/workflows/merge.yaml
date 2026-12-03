@@ -29,5 +29,4 @@ jobs:
     uses: NWChemEx/.github/.github/workflows/deploy_nwx_docs.yaml@master
     with:
       doc_target: "cifi_cxx_api"
-      generate_module_docs: true
     secrets: inherit

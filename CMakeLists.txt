@@ -61,11 +61,17 @@ if("${BUILD_TESTING}")
     )
 
     if("${INTEGRATION_TESTING}")
-        get_dependencies(nwchemex)
+        # The plugins CIFI's modules are tested against. None of them depends
+        # on CIFI, so pulling them in creates no dependency cycle.
+        get_dependencies(integrals chemcache nux scf)
         catch2_tests_from_dir(
             "test_integration_${PROJECT_NAME}"
             "tests/cxx/integration_tests"
-            ${PROJECT_NAME} ${NWX_DEP_TARGET_nwchemex}
+            ${PROJECT_NAME}
+            ${NWX_DEP_TARGET_integrals}
+            ${NWX_DEP_TARGET_chemcache}
+            ${NWX_DEP_TARGET_nux}
+            ${NWX_DEP_TARGET_scf}
             PRIVATE_INCLUDES "cxx/src" "cxx/src/${PROJECT_NAME}"
         )
 
@@ -73,20 +79,5 @@ if("${BUILD_TESTING}")
             py_integration_test_${PROJECT_NAME}
             "${CMAKE_CURRENT_LIST_DIR}/tests/python/integration_tests/run_integration_tests.py"
         )
-        # nwchemex has no C++ of its own (LANGUAGES NONE), so it never
-        # builds a "nwchemex_python" target -- nwx_python_test's PYTHONPATH
-        # (built from NWX_PYTHON_MODULE_DIRS, which only tracks fetched
-        # deps' compiled <dep>_python targets) doesn't include its
-        # pure-Python python/nwchemex package. Append it directly so
-        # integration tests can import it. This is necessary so that
-        # `import nwchemex` succeeds under ctest too (pytest picks it up
-        # separately via tests/python/conftest.py).
-        get_test_property(
-            py_integration_test_${PROJECT_NAME} ENVIRONMENT _scf_pit_env
-        )
-        set_tests_properties(py_integration_test_${PROJECT_NAME} PROPERTIES
-            ENVIRONMENT "${_scf_pit_env}:${nwchemex_SOURCE_DIR}/python"
-        )
-        unset(_scf_pit_env)
     endif()
 endif()
