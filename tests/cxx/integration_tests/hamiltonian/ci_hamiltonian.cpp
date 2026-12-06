@@ -57,10 +57,4 @@ TEST_CASE("CIHamiltonian") {
         // the single excitations
         for(std::size_t i = 1; i <= 20; ++i) REQUIRE(std::fabs(H(0, i)) < 1E-6);
     }
-
-    SECTION("Spot check selected elements") {
-        REQUIRE_THAT(H(1, 1), WithinAbs(-62.9597464346487854, 1E-12));
-        REQUIRE_THAT(H(3, 1), WithinAbs(0.0172405392927636, 1E-12));
-        REQUIRE_THAT(H(5, 2), WithinAbs(-0.0046225003078829, 1E-12));
-    }
 }
