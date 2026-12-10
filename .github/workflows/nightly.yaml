@@ -1,0 +1,33 @@
+# Copyright 2025 NWChemEx-Project
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+name: Nightly Workflow
+# Re-runs the same build/test jobs pull_request.yaml runs, on a schedule, to
+# catch breakage that originates outside the repo (upstream dependency
+# releases, refreshed GitHub runner images) rather than from a code change.
+# Keep the job list below in sync with pull_request.yaml.
+
+on:
+  schedule:
+    - cron: "0 6 * * *" # Every day at 06:00 UTC (00:00 CST)
+
+jobs:
+  test_cmake_build:
+    uses: NWChemEx/.github/.github/workflows/test_nwx_cmake_build.yaml@master
+    with:
+      run_python_tests: "true"
+      cmake_opts: "-DINTEGRATION_TESTING=ON"
+      python_version: "3.12"
+      extra_pip_packages: "nwchemex-integrals nwchemex-chemcache nwchemex-nux nwchemex-scf"
