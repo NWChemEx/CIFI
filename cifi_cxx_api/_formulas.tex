@@ -1,0 +1,59 @@
+\documentclass{article}
+\usepackage{ifthen}
+\usepackage{epsfig}
+\usepackage[utf8]{inputenc}
+\usepackage{xcolor}
+% Packages requested by user
+\usepackage{amsmath}
+\usepackage{amsfonts}
+
+\usepackage{newunicodechar}
+  \makeatletter
+    \def\doxynewunicodechar#1#2{%
+    \@tempswafalse
+    \edef\nuc@tempa{\detokenize{#1}}%
+    \if\relax\nuc@tempa\relax
+      \nuc@emptyargerr
+    \else
+      \edef\@tempb{\expandafter\@car\nuc@tempa\@nil}%
+      \nuc@check
+      \if@tempswa
+        \@namedef{u8:\nuc@tempa}{#2}%
+      \fi
+    \fi
+  }
+  \makeatother
+  \doxynewunicodechar{⁻}{${}^{-}$}% Superscript minus
+  \doxynewunicodechar{²}{${}^{2}$}% Superscript two
+  \doxynewunicodechar{³}{${}^{3}$}% Superscript three
+
+\pagestyle{empty}
+\begin{document}
+$p$
+\pagebreak
+
+$\alpha$
+\pagebreak
+
+$\beta$
+\pagebreak
+
+$(pq|rs)$
+\pagebreak
+
+$\sum_m h_{mm} + \sum_{m<n}\langle mn||mn\rangle$
+\pagebreak
+
+$h_{mp} + \sum_n\langle mn||pn\rangle$
+\pagebreak
+
+$\langle mn||pq\rangle$
+\pagebreak
+
+$h_{pq}$
+\pagebreak
+
+$\langle bra|\hat{H}|ket\rangle$
+\pagebreak
+
+\end{document}

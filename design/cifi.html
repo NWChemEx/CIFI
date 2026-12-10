@@ -1,0 +1,359 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Designing the CI-FI Plugin &mdash; Configuration Interaction Framework and Infrastructure 1.0.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=8d563738"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Module API" href="../module_api/index.html" />
+    <link rel="prev" title="Design Topics" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html">
+            
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Design Topics</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Designing the CI-FI Plugin</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#what-is-ci">What is CI?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#considerations">Considerations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#strategy">Strategy</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#modules">Modules</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#property-types">Property types</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#classes">Classes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#slater-condon-rules">Slater-Condon rules</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#determinant-order">Determinant order</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#floating-point-types">Floating-point types</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#further-considerations">Further Considerations</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">APIs:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../module_api/index.html">Module API</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://nwchemex.github.io/CIFI/cifi_cxx_api/index.html">C++ API</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Configuration Interaction Framework and Infrastructure</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Design Topics</a></li>
+      <li class="breadcrumb-item active">Designing the CI-FI Plugin</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/design/cifi.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="designing-the-ci-fi-plugin">
+<span id="cifi-architecture"></span><h1>Designing the CI-FI Plugin<a class="headerlink" href="#designing-the-ci-fi-plugin" title="Link to this heading"></a></h1>
+<p>This page describes how CI-FI splits configuration interaction (CI)
+calculations into modules, and why.</p>
+<section id="what-is-ci">
+<h2>What is CI?<a class="headerlink" href="#what-is-ci" title="Link to this heading"></a></h2>
+<p>A CI wavefunction is a linear combination of Slater determinants,</p>
+<div class="math notranslate nohighlight">
+\[\Psi = \sum_I c_I \Phi_I,\]</div>
+<p>where the determinants <span class="math notranslate nohighlight">\(\Phi_I\)</span> are built from a fixed set of orbitals,
+usually those of an SCF calculation. The coefficients <span class="math notranslate nohighlight">\(c_I\)</span> and the
+energy are the lowest eigenvector and eigenvalue of the CI Hamiltonian,
+<span class="math notranslate nohighlight">\(H_{IJ} = \langle \Phi_I | \hat{H} | \Phi_J \rangle\)</span>. Which
+determinants are included sets the truncation of the CI. For example, CISD
+includes the reference determinant and all determinants obtained from it by
+moving one (singles) or two (doubles) electrons from occupied to virtual
+orbitals.</p>
+</section>
+<section id="considerations">
+<h2>Considerations<a class="headerlink" href="#considerations" title="Link to this heading"></a></h2>
+<dl class="simple">
+<dt>Reuse SimDE</dt><dd><p>Steps which SimDE already has a property type for, <em>e.g.</em>, evaluating an
+operator in a basis (<code class="docutils literal notranslate"><span class="pre">simde::EvaluateBraKet</span></code>) or diagonalizing a matrix
+(<code class="docutils literal notranslate"><span class="pre">simde::EigenSolve</span></code>), should use it, so CI-FI composes with modules from
+other plugins.</p>
+</dd>
+<dt>No dependency on other plugins</dt><dd><p>CI-FI needs AO integrals (Integrals), an eigensolver (SCF), and a reference
+wavefunction (SCF), but SCF and Integrals should not become link-time
+dependencies of CI-FI. SCF solves the same problem for the modules it needs
+from NUX, Integrals, and ChemCache by recording default submodules by
+plugin name.</p>
+</dd>
+<dt>Swappable steps</dt><dd><p>The truncation, the integral evaluation, and the eigensolver are the
+steps most likely to change, so each should be a submodule.</p>
+</dd>
+<dt>The reference is an input</dt><dd><p>SCF’s <code class="docutils literal notranslate"><span class="pre">Many-Body</span> <span class="pre">Driver</span></code> is expected to gain steps which compute a
+correlated energy from the converged SCF wavefunction. A CI module which
+takes the reference wavefunction, rather than running the SCF itself, can
+be one of those steps.</p>
+</dd>
+<dt>Testability</dt><dd><p>Each module should be testable without the others, <em>e.g.</em>, the CI
+Hamiltonian from made-up MO integrals.</p>
+</dd>
+</dl>
+</section>
+<section id="strategy">
+<h2>Strategy<a class="headerlink" href="#strategy" title="Link to this heading"></a></h2>
+<section id="modules">
+<h3>Modules<a class="headerlink" href="#modules" title="Link to this heading"></a></h3>
+<p>The modules, the property types they satisfy, and their default submodules
+are:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 33.0%" />
+<col style="width: 45.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Module</p></th>
+<th class="head"><p>Property type</p></th>
+<th class="head"><p>Submodules (default)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CISD</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cifi::property_types::ci_energy</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Determinant</span> <span class="pre">space</span></code> (<code class="docutils literal notranslate"><span class="pre">CISD</span> <span class="pre">space</span></code>), <code class="docutils literal notranslate"><span class="pre">CI</span> <span class="pre">Hamiltonian</span></code>
+(<code class="docutils literal notranslate"><span class="pre">CI</span> <span class="pre">Hamiltonian</span></code>), <code class="docutils literal notranslate"><span class="pre">Eigensolver</span></code> (SCF’s <code class="docutils literal notranslate"><span class="pre">Eigen</span> <span class="pre">Solve</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CISD</span> <span class="pre">space</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cifi::property_types::ci_space</span></code></p></td>
+<td><p>None</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CI</span> <span class="pre">Hamiltonian</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cifi::property_types::ci_hamiltonian</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">One-electron</span> <span class="pre">integrals</span></code> (<code class="docutils literal notranslate"><span class="pre">MO</span> <span class="pre">integral</span> <span class="pre">driver</span></code>),
+<code class="docutils literal notranslate"><span class="pre">Two-electron</span> <span class="pre">integrals</span></code> (<code class="docutils literal notranslate"><span class="pre">MO</span> <span class="pre">ERI4</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MO</span> <span class="pre">integral</span> <span class="pre">driver</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cifi::property_types::mos_op_base_mos</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">AO</span> <span class="pre">integrals</span></code> (Integrals’ <code class="docutils literal notranslate"><span class="pre">AO</span> <span class="pre">integral</span> <span class="pre">driver</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MO</span> <span class="pre">ERI4</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cifi::property_types::mo_eri4</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">AO</span> <span class="pre">ERI4</span></code> (Integrals’ <code class="docutils literal notranslate"><span class="pre">ERI4</span></code>)</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">CISD</span></code> is the entry point. Given the electronic Hamiltonian and an SCF
+wavefunction, it asks <code class="docutils literal notranslate"><span class="pre">Determinant</span> <span class="pre">space</span></code> for the determinants, asks
+<code class="docutils literal notranslate"><span class="pre">CI</span> <span class="pre">Hamiltonian</span></code> for <span class="math notranslate nohighlight">\(H_{IJ}\)</span> in those determinants, diagonalizes it
+with <code class="docutils literal notranslate"><span class="pre">Eigensolver</span></code>, and returns the lowest eigenvalue, <em>i.e.</em>, the first
+(see <a class="reference internal" href="#ci-floating-point-types"><span class="std std-ref">Floating-point types</span></a>). Like the energy of
+SCF’s <code class="docutils literal notranslate"><span class="pre">SCF</span> <span class="pre">Driver</span></code>, the energy is electronic, <em>i.e.</em>, it does not include
+the nuclear-nuclear repulsion. Another truncation is another module
+satisfying <code class="docutils literal notranslate"><span class="pre">ci_space</span></code> used as <code class="docutils literal notranslate"><span class="pre">Determinant</span> <span class="pre">space</span></code>.</p>
+<p>The defaults from Integrals and SCF are recorded with <code class="docutils literal notranslate"><span class="pre">default_submod_from</span></code>
+and set by <code class="docutils literal notranslate"><span class="pre">ModuleManager::wire_defaults</span></code> when those plugins are loaded. If
+they are not loaded the submodules are left unset, and CI-FI never links against
+them.</p>
+</section>
+<section id="property-types">
+<h3>Property types<a class="headerlink" href="#property-types" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">ci_energy</span></code> (<code class="docutils literal notranslate"><span class="pre">CIEnergy&lt;simde::type::rscf_wf&gt;</span></code>) takes the electronic
+Hamiltonian and the reference wavefunction and returns the energy. Its inputs
+mirror those of SCF’s <code class="docutils literal notranslate"><span class="pre">restricted_scf</span></code>, with the AOs replaced by the
+reference. <code class="docutils literal notranslate"><span class="pre">ci_space</span></code> (<code class="docutils literal notranslate"><span class="pre">CISpace&lt;simde::type::rscf_wf&gt;</span></code>) takes the
+reference and returns a <code class="docutils literal notranslate"><span class="pre">cifi::DeterminantSpace</span></code>. Both are templated on the
+type of the reference, like SCF’s <code class="docutils literal notranslate"><span class="pre">SCF</span></code> property type, and are candidates
+for SimDE.</p>
+<p>The other three are <code class="docutils literal notranslate"><span class="pre">simde::EvaluateBraKet</span></code> property types:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">mos_op_base_mos</span></code> is <span class="math notranslate nohighlight">\(\langle p | \hat{o} | q \rangle\)</span> for a
+one-electron operator <span class="math notranslate nohighlight">\(\hat{o}\)</span> and MOs <span class="math notranslate nohighlight">\(p\)</span> and <span class="math notranslate nohighlight">\(q\)</span>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mo_eri4</span></code> is <span class="math notranslate nohighlight">\((pq|rs)\)</span>, with bra and ket <code class="docutils literal notranslate"><span class="pre">cifi::type::mos_squared</span></code>,
+the MO analog of <code class="docutils literal notranslate"><span class="pre">simde::type::aos_squared</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ci_hamiltonian</span></code> is <span class="math notranslate nohighlight">\(\langle \Phi_I | \hat{H} | \Phi_J \rangle\)</span>
+with <code class="docutils literal notranslate"><span class="pre">cifi::DeterminantSpace</span></code> as the bra and ket. This is why
+<code class="docutils literal notranslate"><span class="pre">DeterminantSpace</span></code> derives from <code class="docutils literal notranslate"><span class="pre">chemist::wavefunction::VectorSpace</span></code>:
+the CI Hamiltonian is then the tensor representation of the electronic
+Hamiltonian in a space, exactly as the AO Fock matrix is the tensor
+representation of the Fock operator in the AOs.</p></li>
+</ul>
+</section>
+<section id="classes">
+<h3>Classes<a class="headerlink" href="#classes" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">cifi::Determinant</span></code> is a determinant in the occupation number representation:
+one bit string per spin, with bit <span class="math notranslate nohighlight">\(p\)</span> set when spatial orbital
+<span class="math notranslate nohighlight">\(p\)</span> is occupied by an electron of that spin. It knows how many orbitals
+there are but not what they are. <code class="docutils literal notranslate"><span class="pre">cifi::DeterminantSpace</span></code> pairs an ordered
+list of determinants with the MOs they are built from. The CISD space keeps
+the MOs of the reference, but not its orbital energies, as
+<code class="docutils literal notranslate"><span class="pre">simde::type::mos</span></code>.</p>
+</section>
+<section id="slater-condon-rules">
+<h3>Slater-Condon rules<a class="headerlink" href="#slater-condon-rules" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">CI</span> <span class="pre">Hamiltonian</span></code> decomposes the electronic Hamiltonian into its terms,
+honoring their coefficients. The kinetic energy and electron-nuclear
+attraction are evaluated with <code class="docutils literal notranslate"><span class="pre">One-electron</span> <span class="pre">integrals</span></code> and summed into
+<span class="math notranslate nohighlight">\(h_{pq}\)</span>, and the electron-electron repulsion with
+<code class="docutils literal notranslate"><span class="pre">Two-electron</span> <span class="pre">integrals</span></code>. Any other term is an error. Each element of the
+CI Hamiltonian is then evaluated with the Slater-Condon rules in spin
+orbitals, using
+<span class="math notranslate nohighlight">\(\langle mn || pq \rangle = (mp|nq) - (mq|np)\)</span>, where integrals
+between spin orbitals of different spin vanish:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\langle \Phi | \hat{H} | \Phi \rangle =&amp;
+   \sum_m h_{mm} + \sum_{m&lt;n} \langle mn || mn \rangle \\
+\langle \Phi | \hat{H} | \Phi_m^p \rangle =&amp;
+   \pm\left(h_{mp} + \sum_n \langle mn || pn \rangle\right) \\
+\langle \Phi | \hat{H} | \Phi_{mn}^{pq} \rangle =&amp;
+   \pm \langle mn || pq \rangle\end{split}\]</div>
+<p>Determinants differing by more than two electrons do not interact. The phase
+is that of moving the holes to the front of the bra and the particles to the
+front of the ket, with the spin orbitals of a determinant ordered
+<span class="math notranslate nohighlight">\(\alpha\)</span> before <span class="math notranslate nohighlight">\(\beta\)</span>, and by orbital within a spin. The rules
+live in the private <code class="docutils literal notranslate"><span class="pre">hamiltonian/slater_condon.hpp</span></code> so they can be unit
+tested directly.</p>
+</section>
+<section id="determinant-order">
+<h3>Determinant order<a class="headerlink" href="#determinant-order" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">CISD</span> <span class="pre">space</span></code> orders its determinants as: the reference; the <span class="math notranslate nohighlight">\(\alpha\)</span>
+and then <span class="math notranslate nohighlight">\(\beta\)</span> singles; the <span class="math notranslate nohighlight">\(\alpha\beta\)</span>, <span class="math notranslate nohighlight">\(\alpha\alpha\)</span>,
+and <span class="math notranslate nohighlight">\(\beta\beta\)</span> doubles. The reference is first, so <span class="math notranslate nohighlight">\(H_{00}\)</span> is
+the energy of the reference, <em>i.e.</em>, the SCF energy. The original
+implementation put the reference last.</p>
+</section>
+<section id="floating-point-types">
+<span id="ci-floating-point-types"></span><h3>Floating-point types<a class="headerlink" href="#floating-point-types" title="Link to this heading"></a></h3>
+<p>The modules work with any of TensorWrapper’s floating-point types, <em>e.g.</em>,
+<code class="docutils literal notranslate"><span class="pre">double</span></code> or the uncertain types QCUP-SCF uses, and follow SCF’s lead in
+two places:</p>
+<ul class="simple">
+<li><p><strong>Mixed types.</strong> Tensors of different floating-point types can not be
+combined, and WTF does not yet convert between them. As in SCF’s
+<code class="docutils literal notranslate"><span class="pre">Many-Body</span> <span class="pre">Driver</span></code> and its XC quadratures, a tensor holding doubles is
+converted to the type of the others, with no uncertainty, and any other
+mix of types is an error. <code class="docutils literal notranslate"><span class="pre">MO</span> <span class="pre">integral</span> <span class="pre">driver</span></code> and <code class="docutils literal notranslate"><span class="pre">MO</span> <span class="pre">ERI4</span></code> convert
+the AO integrals or the MO coefficients, so, <em>e.g.</em>, the doubles of
+Integrals’ <code class="docutils literal notranslate"><span class="pre">ERI4</span></code> are combined with the uncertain MOs of QCUP-SCF.
+<code class="docutils literal notranslate"><span class="pre">CI</span> <span class="pre">Hamiltonian</span></code> converts the MO integrals of the terms of the
+Hamiltonian, and builds <span class="math notranslate nohighlight">\(H_{IJ}\)</span> in their type.</p></li>
+<li><p><strong>The lowest root.</strong> Like SCF, which takes the occupied orbitals to be the
+first ones, <code class="docutils literal notranslate"><span class="pre">CISD</span></code> relies on <code class="docutils literal notranslate"><span class="pre">Eigensolver</span></code> returning the eigenvalues in
+ascending order and returns the first, in its floating-point type. SCF’s
+<code class="docutils literal notranslate"><span class="pre">Eigen</span> <span class="pre">Solve</span></code> sends <code class="docutils literal notranslate"><span class="pre">float</span></code> and <code class="docutils literal notranslate"><span class="pre">double</span></code> matrices to Eigen and
+uncertain ones to a Jacobi solver, which orders the eigenvalues by their
+centers. Uncertain eigenvalues may overlap, in which case the lowest root is
+the one with the lowest center.</p></li>
+</ul>
+<p>The Slater-Condon rules are templates, instantiated for each of
+TensorWrapper’s floating-point types, so each element of <span class="math notranslate nohighlight">\(H_{IJ}\)</span> is
+evaluated in the type of the integrals. With <code class="docutils literal notranslate"><span class="pre">udouble</span></code> the dependence of
+the elements on the same integrals is tracked. With intervals it is not, and
+because every integral contributes to many elements, the interval of the CI
+energy is much wider than those of its inputs. For water in STO-3G, the
+radius of the QCUP-SCF energy is about <span class="math notranslate nohighlight">\(6\times10^{-5}\)</span> Hartree while
+that of the CISD energy computed from its orbitals is about <span class="math notranslate nohighlight">\(0.07\)</span>
+Hartree.</p>
+</section>
+</section>
+<section id="further-considerations">
+<h2>Further Considerations<a class="headerlink" href="#further-considerations" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>The uncertainty of the CI energy is only that propagated from the
+integrals and orbitals. Unlike QCUP-SCF, which attaches the uncertainty of
+its incomplete convergence, CI-FI attaches none of its own, <em>e.g.</em>, for the
+convergence of an iterative eigensolver.</p></li>
+<li><p>Propagating intervals through the CI overestimates the uncertainty (see
+<a class="reference internal" href="#ci-floating-point-types"><span class="std std-ref">Floating-point types</span></a>).</p></li>
+<li><p>The CI Hamiltonian is a dense matrix that is fully diagonalized, and the MO
+ERIs are a dense four-index tensor. Both limit CI-FI to small systems. An
+iterative (<em>e.g.</em>, Davidson) eigensolver which only needs
+<span class="math notranslate nohighlight">\(\mathbf{H}\mathbf{c}\)</span> would remove the first limit, and would be
+another module for <code class="docutils literal notranslate"><span class="pre">Eigensolver</span></code>-like steps.</p></li>
+<li><p>Only the lowest root is returned, and the CI coefficients are discarded,
+as Chemist has no CI wavefunction class yet.</p></li>
+<li><p>References are restricted (closed shell) and no orbitals are frozen.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DeterminantSpace</span></code> has no Python bindings, so only <code class="docutils literal notranslate"><span class="pre">ci_energy</span></code> is
+exported to Python.</p></li>
+<li><p>There is no module computing the total energy of a chemical system with
+CI, the counterpart of SCF’s <code class="docutils literal notranslate"><span class="pre">Many-Body</span> <span class="pre">Driver</span></code>. It would need SCF’s
+<code class="docutils literal notranslate"><span class="pre">restricted_scf</span></code> property type, and so a dependency on SCF. Once
+<code class="docutils literal notranslate"><span class="pre">ci_energy</span></code> (or a generalization of it for correlated methods) moves to
+SimDE, SCF’s <code class="docutils literal notranslate"><span class="pre">Many-Body</span> <span class="pre">Driver</span></code> can run CI as its correlation step
+instead.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="Design Topics" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../module_api/index.html" class="btn btn-neutral float-right" title="Module API" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, NWChemEx Team.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
