@@ -20,6 +20,9 @@
 namespace cifi::space {
 namespace {
 
+using chemist::Spin;
+using chemist::wavefunction::OccupationString;
+
 const auto desc = R"(
 CISD Determinant Space
 ----------------------
@@ -45,12 +48,12 @@ ordered by :math:`i`, then :math:`a`, then :math:`j`, then :math:`b`. For the
 same-spin double excitations :math:`i<j` and :math:`a<b`.
 )";
 
-using size_type = Determinant::size_type;
-using indices   = Determinant::index_vector;
+using size_type = OccupationString::size_type;
+using indices   = OccupationString::index_vector;
 
 /// Appends the single excitations of @p ref with spin @p spin to @p dets
-void add_singles(const Determinant& ref, Spin spin, const indices& occ,
-                 const indices& vir, std::vector<Determinant>& dets) {
+void add_singles(const OccupationString& ref, Spin spin, const indices& occ,
+                 const indices& vir, std::vector<OccupationString>& dets) {
     for(auto i : occ) {
         for(auto a : vir) {
             auto det = ref;
@@ -61,9 +64,9 @@ void add_singles(const Determinant& ref, Spin spin, const indices& occ,
 }
 
 /// Appends the double excitations of @p ref with one electron of each spin
-void add_opposite_spin_doubles(const Determinant& ref, const indices& occ,
+void add_opposite_spin_doubles(const OccupationString& ref, const indices& occ,
                                const indices& vir,
-                               std::vector<Determinant>& dets) {
+                               std::vector<OccupationString>& dets) {
     for(auto i : occ) {
         for(auto a : vir) {
             for(auto j : occ) {
@@ -79,8 +82,9 @@ void add_opposite_spin_doubles(const Determinant& ref, const indices& occ,
 }
 
 /// Appends the double excitations of @p ref with both electrons of spin @p s
-void add_same_spin_doubles(const Determinant& ref, Spin s, const indices& occ,
-                           const indices& vir, std::vector<Determinant>& dets) {
+void add_same_spin_doubles(const OccupationString& ref, Spin s,
+                           const indices& occ, const indices& vir,
+                           std::vector<OccupationString>& dets) {
     for(size_type i = 0; i < occ.size(); ++i) {
         for(size_type a = 0; a < vir.size(); ++a) {
             for(size_type j = i + 1; j < occ.size(); ++j) {
@@ -97,7 +101,7 @@ void add_same_spin_doubles(const Determinant& ref, Spin s, const indices& occ,
 
 } // namespace
 
-using pt = cifi::property_types::ci_space;
+using pt = simde::restricted_ci_space;
 
 MODULE_CTOR(CISDSpace) {
     description(desc);
@@ -118,15 +122,15 @@ MODULE_RUN(CISDSpace) {
     for(size_type p = 0; p < n_mos; ++p)
         if(!occupied.count(p)) vir.push_back(p);
 
-    const Determinant ref(n_mos, occ, occ);
-    std::vector<Determinant> dets{ref};
+    const OccupationString ref(n_mos, occ, occ);
+    std::vector<OccupationString> dets{ref};
     add_singles(ref, Spin::alpha, occ, vir, dets);
     add_singles(ref, Spin::beta, occ, vir, dets);
     add_opposite_spin_doubles(ref, occ, vir, dets);
     add_same_spin_doubles(ref, Spin::alpha, occ, vir, dets);
     add_same_spin_doubles(ref, Spin::beta, occ, vir, dets);
 
-    DeterminantSpace space(std::move(mos), std::move(dets));
+    simde::type::determinant_space space(std::move(mos), std::move(dets));
     auto rv = results();
     return pt::wrap_results(rv, std::move(space));
 }

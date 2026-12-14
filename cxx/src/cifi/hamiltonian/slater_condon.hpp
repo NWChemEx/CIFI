@@ -23,11 +23,14 @@
  *  of TensorWrapper's floating-point types.
  */
 #pragma once
-#include <cifi/determinant.hpp>
 #include <cstddef>
+#include <simde/types.hpp>
 #include <vector>
 
 namespace cifi::hamiltonian {
+
+using chemist::Spin;
+using chemist::wavefunction::OccupationString;
 
 /** @brief The MO integrals of an electronic Hamiltonian.
  *
@@ -110,7 +113,7 @@ struct SpinOrbital {
  *
  *  The holes are the spin orbitals occupied in the bra but not the ket, and
  *  the particles those occupied in the ket but not the bra. Both are in the
- *  canonical order of Determinant, *i.e.*, @f$\alpha@f$ before @f$\beta@f$
+ *  canonical order of OccupationString, *i.e.*, @f$\alpha@f$ before @f$\beta@f$
  *  and ascending within a spin, and the i-th hole is paired with the i-th
  *  particle.
  *
@@ -139,7 +142,8 @@ struct Excitation {
  *                               number of orbitals and of electrons of each
  *                               spin. Strong throw guarantee.
  */
-Excitation find_excitation(const Determinant& bra, const Determinant& ket);
+Excitation find_excitation(const OccupationString& bra,
+                           const OccupationString& ket);
 
 /** @brief Evaluates @f$\langle bra|\hat{H}|ket\rangle@f$.
  *
@@ -160,7 +164,8 @@ Excitation find_excitation(const Determinant& bra, const Determinant& ket);
  *                               throw guarantee.
  */
 template<typename FloatType>
-FloatType matrix_element(const Determinant& bra, const Determinant& ket,
+FloatType matrix_element(const OccupationString& bra,
+                         const OccupationString& ket,
                          const MOIntegrals<FloatType>& ints);
 
 } // namespace cifi::hamiltonian

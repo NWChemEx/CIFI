@@ -14,11 +14,11 @@
  * limitations under the License.
  */
 
-#include "../tensor_utilities.hpp"
 #include "hamiltonian.hpp"
 #include "slater_condon.hpp"
 #include <span>
 #include <stdexcept>
+#include <tensorwrapper/utilities/floating_point_conversion.hpp>
 #include <type_traits>
 #include <vector>
 
@@ -52,16 +52,19 @@ uncertainty. Any other combination of types is an error.
 )";
 
 using simde::type::tensor;
+using tensorwrapper::utilities::AsTypeOf;
+using tensorwrapper::utilities::elements;
+using tensorwrapper::utilities::holds_doubles;
 
-using one_e_pt = cifi::property_types::mos_op_base_mos;
-using two_e_pt = cifi::property_types::mo_eri4;
+using one_e_pt = simde::mos_op_base_mos;
+using two_e_pt = simde::MOERI4;
 
 using one_e_braket =
   simde::type::braket<simde::type::mos, simde::type::op_base_type,
                       simde::type::mos>;
 using two_e_braket =
-  simde::type::braket<cifi::type::mos_squared, simde::type::v_ee_type,
-                      cifi::type::mos_squared>;
+  simde::type::braket<simde::type::mos_squared, simde::type::v_ee_type,
+                      simde::type::mos_squared>;
 
 /** @brief Computes the MO integrals of a term of the Hamiltonian.
  *
@@ -89,7 +92,7 @@ public:
     }
 
     void run(const simde::type::V_ee_type&) override {
-        cifi::type::mos_squared mos2(*m_pmos_, *m_pmos_);
+        simde::type::mos_squared mos2(*m_pmos_, *m_pmos_);
         two_e_braket pqrs(mos2, simde::type::v_ee_type{}, mos2);
         auto& mod     = m_psubmods_->at("Two-electron integrals");
         m_integrals   = mod.run_as<two_e_pt>(pqrs);
@@ -140,7 +143,7 @@ std::vector<Term> mo_terms(const simde::type::electronic_hamiltonian& H,
 /// The tensor whose floating-point type all of @p terms are converted to
 const tensor& type_guide(const std::vector<Term>& terms) {
     for(const auto& term : terms)
-        if(!detail_::holds_doubles(term.integrals)) return term.integrals;
+        if(!holds_doubles(term.integrals)) return term.integrals;
     return terms.front().integrals;
 }
 
@@ -152,8 +155,8 @@ const tensor& type_guide(const std::vector<Term>& terms) {
 class BuildCIHamiltonian {
 public:
     BuildCIHamiltonian(const std::vector<Term>& terms, const tensor& like,
-                       const DeterminantSpace& bra,
-                       const DeterminantSpace& ket) :
+                       const simde::type::determinant_space& bra,
+                       const simde::type::determinant_space& ket) :
       m_pterms_(&terms), m_plike_(&like), m_pbra_(&bra), m_pket_(&ket) {}
 
     template<typename FloatType>
@@ -188,8 +191,8 @@ private:
         std::vector<FloatType> h(n * n, FloatType(0.0));
         std::vector<FloatType> eri(n * n * n * n, FloatType(0.0));
         for(const auto& term : *m_pterms_) {
-            const detail_::AsTypeOf integrals(term.integrals, *m_plike_);
-            const auto values = detail_::elements<FloatType>(integrals.get());
+            const AsTypeOf integrals(term.integrals, *m_plike_);
+            const auto values = elements<FloatType>(integrals.get());
             auto& total       = term.is_two_body ? eri : h;
             if(values.size() != total.size()) {
                 throw std::runtime_error(
@@ -205,13 +208,13 @@ private:
 
     const std::vector<Term>* m_pterms_;
     const tensor* m_plike_;
-    const DeterminantSpace* m_pbra_;
-    const DeterminantSpace* m_pket_;
+    const simde::type::determinant_space* m_pbra_;
+    const simde::type::determinant_space* m_pket_;
 };
 
 } // namespace
 
-using pt = cifi::property_types::ci_hamiltonian;
+using pt = simde::ci_hamiltonian;
 
 MODULE_CTOR(CIHamiltonian) {
     description(desc);

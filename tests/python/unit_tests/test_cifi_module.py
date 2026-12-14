@@ -31,7 +31,3 @@ class TestCIFIModule(unittest.TestCase):
             "MO ERI4",
         ]:
             self.assertEqual(mm.count(key), 1)
-
-    def test_ci_energy(self):
-        # The property type is exported, so Python can run CI-FI modules
-        self.assertIsNotNone(cifi.ci_energy())

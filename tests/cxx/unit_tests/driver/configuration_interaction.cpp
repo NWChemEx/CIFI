@@ -16,12 +16,11 @@
 
 #include "../../test_cifi.hpp"
 
-using pt       = cifi::property_types::ci_energy;
-using space_pt = cifi::property_types::ci_space;
-using ham_pt   = cifi::property_types::ci_hamiltonian;
+using pt       = simde::restricted_correlated_energy;
+using space_pt = simde::restricted_ci_space;
+using ham_pt   = simde::ci_hamiltonian;
 using eigen_pt = simde::EigenSolve;
 
-using cifi::DeterminantSpace;
 using tensorwrapper::operations::approximately_equal;
 
 TEMPLATE_LIST_TEST_CASE("ConfigurationInteraction", "",
@@ -33,8 +32,8 @@ TEMPLATE_LIST_TEST_CASE("ConfigurationInteraction", "",
 
     const auto H   = test_cifi::h2_hamiltonian();
     const auto psi = test_cifi::h2_wave_function();
-    const DeterminantSpace space(test_cifi::h2_mos(),
-                                 test_cifi::two_orbital_cisd_determinants());
+    const simde::type::determinant_space space(
+      test_cifi::h2_mos(), test_cifi::two_orbital_cisd_determinants());
     const auto H_CI =
       test_cifi::make_tensor<float_type>({2, 2}, {1.0, 2.0, 2.0, 3.0});
 
@@ -63,7 +62,7 @@ TEMPLATE_LIST_TEST_CASE("ConfigurationInteraction", "",
 
     // The lowest root, i.e., the first, of the type of the eigenvalues
     const auto e = mod.run_as<pt>(H, psi);
-    REQUIRE(test_cifi::holds<float_type>(e));
+    REQUIRE(tensorwrapper::utilities::holds_type<float_type>(e));
     REQUIRE(approximately_equal(
       e, test_cifi::make_tensor<float_type>({}, {-1.5}), 1E-14));
 }

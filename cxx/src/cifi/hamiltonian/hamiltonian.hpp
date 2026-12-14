@@ -15,7 +15,6 @@
  */
 
 #pragma once
-#include <cifi/property_types/property_types.hpp>
 #include <simde/simde.hpp>
 
 /** @namespace cifi::hamiltonian

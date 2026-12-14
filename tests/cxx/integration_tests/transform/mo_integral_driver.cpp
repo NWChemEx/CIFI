@@ -17,7 +17,7 @@
 #include "../integration_tests.hpp"
 #include <cmath>
 
-using pt = cifi::property_types::mos_op_base_mos;
+using pt = simde::mos_op_base_mos;
 using Catch::Matchers::WithinAbs;
 
 using braket_type =

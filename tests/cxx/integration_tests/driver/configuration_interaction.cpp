@@ -17,7 +17,7 @@
 #include "../integration_tests.hpp"
 #include <cmath>
 
-using pt = cifi::property_types::ci_energy;
+using pt = simde::restricted_correlated_energy;
 using Catch::Matchers::WithinAbs;
 
 // The correct energies were validated against an independent NumPy
@@ -64,7 +64,7 @@ TEMPLATE_TEST_CASE("ConfigurationInteraction with uncertain MOs", "",
         const auto psi = test_cifi::to_type<float_type>(ref.psi);
         const auto e   = mm.run_as<pt>("CISD", ref.H, psi);
 
-        REQUIRE(test_cifi::holds<float_type>(e));
+        REQUIRE(tensorwrapper::utilities::holds_type<float_type>(e));
         const auto e_t = test_cifi::scalar_as<float_type>(e);
         REQUIRE_THAT(test_cifi::center(e_t),
                      WithinAbs(-1.8523867973288832, 1E-8));
@@ -73,7 +73,7 @@ TEMPLATE_TEST_CASE("ConfigurationInteraction with uncertain MOs", "",
 
 TEST_CASE("ConfigurationInteraction from QCUP SCF") {
     using idouble = tensorwrapper::types::idouble;
-    using scf_pt  = scf::property_types::restricted_scf;
+    using scf_pt  = simde::restricted_scf;
     using tensorwrapper::types::uq_center;
     using tensorwrapper::types::uq_upper;
     auto mm = test_cifi::load_modules();
@@ -87,7 +87,7 @@ TEST_CASE("ConfigurationInteraction from QCUP SCF") {
     const auto&& [e_scf, psi] = mm.run_as<scf_pt>("QCUP SCF", ref.H, aos);
     const auto e              = mm.run_as<pt>("CISD", ref.H, psi);
 
-    REQUIRE(test_cifi::holds<idouble>(e));
+    REQUIRE(tensorwrapper::utilities::holds_type<idouble>(e));
     const auto e_t    = test_cifi::scalar_as<idouble>(e);
     const auto c      = double(uq_center(e_t)) + ref.e_nuclear;
     const auto radius = double(uq_upper(e_t) - uq_center(e_t));

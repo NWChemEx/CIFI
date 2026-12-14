@@ -35,9 +35,10 @@ class TestCISD(unittest.TestCase):
         )
         H_e = H.electronic_hamiltonian()
         aos = chemist.wavefunction.AOs(self.aos)
-        _, psi = self.mm.run_as(scf.restricted_scf(), "SCF Driver", H_e, aos)
+        _, psi = self.mm.run_as(simde.restricted_scf(), "SCF Driver", H_e, aos)
 
-        egy = self.mm.run_as(cifi.ci_energy(), "CISD", H_e, psi)
+        pt = simde.restricted_correlated_energy()
+        egy = self.mm.run_as(pt, "CISD", H_e, psi)
         # The electronic energy. With the nuclear repulsion,
         # 8.002366974166195, the total energy is -75.0112232204171
         self.assertAlmostEqual(np.array(egy), -83.0135901945833, places=6)

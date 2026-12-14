@@ -71,7 +71,7 @@ inline Reference scf_reference(pluginplay::ModuleManager& mm,
     using ham_pt =
       simde::Convert<simde::type::hamiltonian, simde::type::chemical_system>;
     using basis_pt = simde::MolecularBasisSet;
-    using scf_pt   = scf::property_types::restricted_scf;
+    using scf_pt   = simde::restricted_scf;
     using v_nn_pt  = simde::charge_charge_interaction;
 
     simde::type::chemical_system sys(mol);
