@@ -16,6 +16,9 @@
 
 #pragma once
 #include <cifi/cifi_mm.hpp>
+#include <cifi/determinant_space.hpp>
+#include <cifi/occupation_string.hpp>
+#include <cifi/property_types/property_types.hpp>
 
 /** @namespace cifi
  *

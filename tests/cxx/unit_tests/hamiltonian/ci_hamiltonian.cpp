@@ -16,16 +16,17 @@
 
 #include "../../test_cifi.hpp"
 
-using pt       = simde::ci_hamiltonian;
+using pt       = cifi::property_types::ci_hamiltonian;
 using one_e_pt = simde::mos_op_base_mos;
 using two_e_pt = simde::MOERI4;
 
-using chemist::wavefunction::OccupationString;
+using cifi::DeterminantSpace;
+using cifi::OccupationString;
 using tensorwrapper::operations::approximately_equal;
 
-using braket_type = simde::type::braket<simde::type::determinant_space,
-                                        simde::type::electronic_hamiltonian,
-                                        simde::type::determinant_space>;
+using braket_type =
+  simde::type::braket<DeterminantSpace, simde::type::electronic_hamiltonian,
+                      DeterminantSpace>;
 
 namespace {
 
@@ -73,7 +74,7 @@ TEMPLATE_LIST_TEST_CASE("CIHamiltonian", "", test_cifi::float_types) {
     const auto H     = test_cifi::h2_hamiltonian();
     const auto dets  = test_cifi::two_orbital_cisd_determinants();
     const double tol = test_cifi::tolerance<float_type>();
-    simde::type::determinant_space space(mos, dets);
+    DeterminantSpace space(mos, dets);
     auto corr =
       test_cifi::make_tensor<float_type>({4, 4}, ints.ci_hamiltonian());
 
@@ -88,7 +89,7 @@ TEMPLATE_LIST_TEST_CASE("CIHamiltonian", "", test_cifi::float_types) {
         set_integrals<float_type, float_type>(mod);
 
         // The rows of the reference and the double excitation
-        simde::type::determinant_space bra(mos, {dets[0], dets[3]});
+        DeterminantSpace bra(mos, {dets[0], dets[3]});
         const auto H_CI = mod.run_as<pt>(braket_type(bra, H, space));
 
         const auto full = ints.ci_hamiltonian();
@@ -116,8 +117,7 @@ TEMPLATE_LIST_TEST_CASE("CIHamiltonian", "", test_cifi::float_types) {
     SECTION("Throws if the bra and ket have different orbitals") {
         set_integrals<float_type, float_type>(mod);
         auto c = test_cifi::make_tensor({2, 2}, {1.0, 0.0, 0.0, 1.0});
-        simde::type::determinant_space other(
-          simde::type::mos(test_cifi::h2_aos(), c), dets);
+        DeterminantSpace other(simde::type::mos(test_cifi::h2_aos(), c), dets);
         REQUIRE_THROWS(mod.run_as<pt>(braket_type(space, H, other)));
     }
 
@@ -141,8 +141,8 @@ TEST_CASE("CIHamiltonian with incompatible types") {
     set_integrals<tensorwrapper::types::idouble, tensorwrapper::types::udouble>(
       mod);
     const auto H = test_cifi::h2_hamiltonian();
-    simde::type::determinant_space space(
-      test_cifi::h2_mos(), test_cifi::two_orbital_cisd_determinants());
+    DeterminantSpace space(test_cifi::h2_mos(),
+                           test_cifi::two_orbital_cisd_determinants());
     REQUIRE_THROWS(mod.run_as<pt>(braket_type(space, H, space)));
 }
 #endif

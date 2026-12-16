@@ -19,8 +19,8 @@
 #include <cmath>
 
 using Catch::Matchers::WithinAbs;
-using chemist::Spin;
-using chemist::wavefunction::OccupationString;
+using cifi::OccupationString;
+using cifi::Spin;
 using cifi::hamiltonian::Excitation;
 using cifi::hamiltonian::find_excitation;
 using cifi::hamiltonian::matrix_element;

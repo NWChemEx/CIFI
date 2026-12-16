@@ -17,13 +17,13 @@
 #include "../integration_tests.hpp"
 #include <cmath>
 
-using pt       = simde::ci_hamiltonian;
-using space_pt = simde::restricted_ci_space;
+using pt       = cifi::property_types::ci_hamiltonian;
+using space_pt = cifi::property_types::ci_space;
 using Catch::Matchers::WithinAbs;
 
-using braket_type = simde::type::braket<simde::type::determinant_space,
+using braket_type = simde::type::braket<cifi::DeterminantSpace,
                                         simde::type::electronic_hamiltonian,
-                                        simde::type::determinant_space>;
+                                        cifi::DeterminantSpace>;
 
 TEST_CASE("CIHamiltonian") {
     auto mm = test_cifi::load_modules();

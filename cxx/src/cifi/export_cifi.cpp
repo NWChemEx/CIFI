@@ -20,7 +20,9 @@
 
 namespace cifi {
 
-// N.B. CI-FI defines no property types of its own; those its modules satisfy
+// N.B. Only property types whose inputs and results have Python bindings can
+// be exported. DeterminantSpace has none, so CI-FI's ci_space and
+// ci_hamiltonian are C++ only; the other property types its modules satisfy
 // are exported by SimDE.
 EXPORT_PLUGIN(cifi, CIFI, m) {}
 

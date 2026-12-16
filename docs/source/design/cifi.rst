@@ -93,10 +93,10 @@ are:
      - ``Determinant space`` (``CISD space``), ``CI Hamiltonian``
        (``CI Hamiltonian``), ``Eigensolver`` (SCF's ``Eigen Solve``)
    * - ``CISD space``
-     - ``simde::restricted_ci_space``
+     - ``cifi::property_types::ci_space``
      - None
    * - ``CI Hamiltonian``
-     - ``simde::ci_hamiltonian``
+     - ``cifi::property_types::ci_hamiltonian``
      - ``One-electron integrals`` (``MO integral driver``),
        ``Two-electron integrals`` (``MO ERI4``)
    * - ``MO integral driver``
@@ -113,7 +113,7 @@ with ``Eigensolver``, and returns the lowest eigenvalue, *i.e.*, the first
 (see :ref:`ci_floating_point_types`). Like the energy of
 SCF's ``SCF Driver``, the energy is electronic, *i.e.*, it does not include
 the nuclear-nuclear repulsion. Another truncation is another module
-satisfying ``restricted_ci_space`` used as ``Determinant space``.
+satisfying ``ci_space`` used as ``Determinant space``.
 
 The defaults from Integrals and SCF are recorded with ``default_submod_from``
 and set by ``ModuleManager::wire_defaults`` when those plugins are loaded. If
@@ -123,17 +123,18 @@ them.
 Property types
 ==============
 
-CI-FI defines no property types of its own; all of them are SimDE's.
+CI-FI defines the two property types which name its ``DeterminantSpace``
+class, ``ci_space`` and ``ci_hamiltonian``. The others are SimDE's.
 
 ``restricted_correlated_energy``
 (``simde::CorrelatedEnergy<simde::type::rscf_wf>``) takes the electronic
 Hamiltonian and the reference wavefunction and returns the energy. Its inputs
 mirror those of ``simde::restricted_scf``, with the AOs replaced by the
 reference. It is not specific to CI: any correlated method expanded about an
-SCF reference, *e.g.*, MP2 or CC, can satisfy it. ``restricted_ci_space``
-(``simde::CISpace<simde::type::rscf_wf>``) takes the reference and returns a
-``simde::type::determinant_space``. Both are templated on the type of the
-reference, like ``simde::SCF``.
+SCF reference, *e.g.*, MP2 or CC, can satisfy it. ``ci_space``
+(``cifi::property_types::CISpace<simde::type::rscf_wf>``) takes the reference
+and returns a ``cifi::DeterminantSpace``. Both are templated on the type of
+the reference, like ``simde::SCF``.
 
 The other three are ``simde::EvaluateBraKet`` property types:
 
@@ -142,9 +143,8 @@ The other three are ``simde::EvaluateBraKet`` property types:
 - ``MOERI4`` is :math:`(pq|rs)`, with bra and ket
   ``simde::type::mos_squared``, the MO analog of ``simde::type::aos_squared``.
 - ``ci_hamiltonian`` is :math:`\langle \Phi_I | \hat{H} | \Phi_J \rangle`
-  with ``simde::type::determinant_space`` as the bra and ket. This is why
-  Chemist's ``DeterminantSpace`` derives from
-  ``chemist::wavefunction::VectorSpace``:
+  with ``cifi::DeterminantSpace`` as the bra and ket. This is why
+  ``DeterminantSpace`` derives from ``chemist::wavefunction::VectorSpace``:
   the CI Hamiltonian is then the tensor representation of the electronic
   Hamiltonian in a space, exactly as the AO Fock matrix is the tensor
   representation of the Fock operator in the AOs.
@@ -152,13 +152,12 @@ The other three are ``simde::EvaluateBraKet`` property types:
 Classes
 =======
 
-The determinants are Chemist classes.
-``chemist::wavefunction::OccupationString`` is a determinant in the occupation number representation: one bit string per
-spin, with bit :math:`p` set when spatial orbital :math:`p` is occupied by an
-electron of that spin. It knows how many orbitals there are but not what they
-are. ``chemist::wavefunction::DeterminantSpace`` pairs an ordered list of
-determinants with the MOs they are built from. The CISD space keeps
-the MOs of the reference, but not its orbital energies, as
+``cifi::OccupationString`` is a determinant in the occupation number
+representation: one bit string per spin, with bit :math:`p` set when spatial
+orbital :math:`p` is occupied by an electron of that spin. It knows how many
+orbitals there are but not what they are. ``cifi::DeterminantSpace`` pairs an
+ordered list of determinants with the MOs they are built from. The CISD space
+keeps the MOs of the reference, but not its orbital energies, as
 ``simde::type::mos``.
 
 Slater-Condon rules
@@ -255,6 +254,8 @@ Further Considerations
 - Only the lowest root is returned, and the CI coefficients are discarded,
   as Chemist has no CI wavefunction class yet.
 - References are restricted (closed shell) and no orbitals are frozen.
+- ``DeterminantSpace`` has no Python bindings, so ``ci_space`` and
+  ``ci_hamiltonian`` are not exported to Python.
 - There is no module computing the total energy of a chemical system with
   CI, the counterpart of SCF's ``Many-Body Driver``. Since
   ``restricted_scf`` and ``restricted_correlated_energy`` are both SimDE

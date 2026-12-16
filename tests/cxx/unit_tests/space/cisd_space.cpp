@@ -16,9 +16,9 @@
 
 #include "../../test_cifi.hpp"
 
-using pt = simde::restricted_ci_space;
+using pt = cifi::property_types::ci_space;
 
-using chemist::wavefunction::OccupationString;
+using cifi::OccupationString;
 using wf_type   = simde::type::rscf_wf;
 using index_set = typename wf_type::orbital_index_set_type;
 

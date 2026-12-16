@@ -47,13 +47,13 @@ as "CISD", whose "Determinant space" is "CISD space".
 } // namespace
 
 using pt       = simde::restricted_correlated_energy;
-using space_pt = simde::restricted_ci_space;
-using ham_pt   = simde::ci_hamiltonian;
+using space_pt = cifi::property_types::ci_space;
+using ham_pt   = cifi::property_types::ci_hamiltonian;
 using eigen_pt = simde::EigenSolve;
 
-using ci_braket = simde::type::braket<simde::type::determinant_space,
-                                      simde::type::electronic_hamiltonian,
-                                      simde::type::determinant_space>;
+using ci_braket =
+  simde::type::braket<DeterminantSpace, simde::type::electronic_hamiltonian,
+                      DeterminantSpace>;
 
 MODULE_CTOR(ConfigurationInteraction) {
     description(desc);

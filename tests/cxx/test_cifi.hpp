@@ -167,7 +167,7 @@ inline auto h2_wave_function() {
 /// The CISD determinants of a two-electron, two-orbital system, in the order
 /// "CISD space" puts them in
 inline auto two_orbital_cisd_determinants() {
-    using chemist::wavefunction::OccupationString;
+    using cifi::OccupationString;
     return std::vector<OccupationString>{
       OccupationString(2, {0}, {0}), OccupationString(2, {1}, {0}),
       OccupationString(2, {0}, {1}), OccupationString(2, {1}, {1})};

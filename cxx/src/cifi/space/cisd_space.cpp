@@ -20,9 +20,6 @@
 namespace cifi::space {
 namespace {
 
-using chemist::Spin;
-using chemist::wavefunction::OccupationString;
-
 const auto desc = R"(
 CISD Determinant Space
 ----------------------
@@ -101,7 +98,7 @@ void add_same_spin_doubles(const OccupationString& ref, Spin s,
 
 } // namespace
 
-using pt = simde::restricted_ci_space;
+using pt = cifi::property_types::ci_space;
 
 MODULE_CTOR(CISDSpace) {
     description(desc);
@@ -130,7 +127,7 @@ MODULE_RUN(CISDSpace) {
     add_same_spin_doubles(ref, Spin::alpha, occ, vir, dets);
     add_same_spin_doubles(ref, Spin::beta, occ, vir, dets);
 
-    simde::type::determinant_space space(std::move(mos), std::move(dets));
+    DeterminantSpace space(std::move(mos), std::move(dets));
     auto rv = results();
     return pt::wrap_results(rv, std::move(space));
 }

@@ -23,14 +23,11 @@
  *  of TensorWrapper's floating-point types.
  */
 #pragma once
+#include <cifi/occupation_string.hpp>
 #include <cstddef>
-#include <simde/types.hpp>
 #include <vector>
 
 namespace cifi::hamiltonian {
-
-using chemist::Spin;
-using chemist::wavefunction::OccupationString;
 
 /** @brief The MO integrals of an electronic Hamiltonian.
  *

@@ -155,8 +155,8 @@ const tensor& type_guide(const std::vector<Term>& terms) {
 class BuildCIHamiltonian {
 public:
     BuildCIHamiltonian(const std::vector<Term>& terms, const tensor& like,
-                       const simde::type::determinant_space& bra,
-                       const simde::type::determinant_space& ket) :
+                       const DeterminantSpace& bra,
+                       const DeterminantSpace& ket) :
       m_pterms_(&terms), m_plike_(&like), m_pbra_(&bra), m_pket_(&ket) {}
 
     template<typename FloatType>
@@ -208,13 +208,13 @@ private:
 
     const std::vector<Term>* m_pterms_;
     const tensor* m_plike_;
-    const simde::type::determinant_space* m_pbra_;
-    const simde::type::determinant_space* m_pket_;
+    const DeterminantSpace* m_pbra_;
+    const DeterminantSpace* m_pket_;
 };
 
 } // namespace
 
-using pt = simde::ci_hamiltonian;
+using pt = cifi::property_types::ci_hamiltonian;
 
 MODULE_CTOR(CIHamiltonian) {
     description(desc);
