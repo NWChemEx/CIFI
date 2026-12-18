@@ -16,12 +16,12 @@
 
 #include "../../test_cifi.hpp"
 
-using pt    = cifi::property_types::mo_eri4;
+using pt    = simde::MOERI4;
 using ao_pt = simde::ERI4;
 
 using tensorwrapper::operations::approximately_equal;
 
-using mos_squared = cifi::type::mos_squared;
+using mos_squared = simde::type::mos_squared;
 using braket_type =
   simde::type::braket<mos_squared, simde::type::v_ee_type, mos_squared>;
 
@@ -95,7 +95,7 @@ TEMPLATE_LIST_TEST_CASE("MOERI4", "", test_cifi::float_types) {
     const double tol = 10.0 * test_cifi::tolerance<float_type>();
     auto check       = [&](const auto& result) {
         const auto& [eri_mo, corr] = result;
-        REQUIRE(test_cifi::holds<float_type>(eri_mo));
+        REQUIRE(tensorwrapper::utilities::holds_type<float_type>(eri_mo));
         auto corr_t = test_cifi::make_tensor<float_type>({2, 2, 2, 2}, corr);
         REQUIRE(approximately_equal(eri_mo, corr_t, tol));
     };

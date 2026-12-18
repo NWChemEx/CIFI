@@ -14,9 +14,9 @@
  * limitations under the License.
  */
 
-#include "../tensor_utilities.hpp"
 #include "driver.hpp"
 #include <stdexcept>
+#include <tensorwrapper/utilities/make_tensor.hpp>
 #include <vector>
 
 namespace cifi::driver {
@@ -46,7 +46,7 @@ as "CISD", whose "Determinant space" is "CISD space".
 
 } // namespace
 
-using pt       = cifi::property_types::ci_energy;
+using pt       = simde::restricted_correlated_energy;
 using space_pt = cifi::property_types::ci_space;
 using ham_pt   = cifi::property_types::ci_hamiltonian;
 using eigen_pt = simde::EigenSolve;

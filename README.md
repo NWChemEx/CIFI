@@ -29,7 +29,7 @@ mm.load_plugin<scf::SCF>();               // Eigensolver and SCF reference
 mm.load_plugin<integrals::Integrals>();   // AO integrals
 mm.wire_defaults();
 
-using pt = cifi::property_types::ci_energy;
+using pt = simde::restricted_correlated_energy;
 auto e   = mm.run_as<pt>("CISD", H_elec, scf_wavefunction);
 ```
 

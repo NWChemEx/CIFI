@@ -89,7 +89,7 @@ are:
      - Property type
      - Submodules (default)
    * - ``CISD``
-     - ``cifi::property_types::ci_energy``
+     - ``simde::restricted_correlated_energy``
      - ``Determinant space`` (``CISD space``), ``CI Hamiltonian``
        (``CI Hamiltonian``), ``Eigensolver`` (SCF's ``Eigen Solve``)
    * - ``CISD space``
@@ -100,10 +100,10 @@ are:
      - ``One-electron integrals`` (``MO integral driver``),
        ``Two-electron integrals`` (``MO ERI4``)
    * - ``MO integral driver``
-     - ``cifi::property_types::mos_op_base_mos``
+     - ``simde::mos_op_base_mos``
      - ``AO integrals`` (Integrals' ``AO integral driver``)
    * - ``MO ERI4``
-     - ``cifi::property_types::mo_eri4``
+     - ``simde::MOERI4``
      - ``AO ERI4`` (Integrals' ``ERI4``)
 
 ``CISD`` is the entry point. Given the electronic Hamiltonian and an SCF
@@ -123,20 +123,25 @@ them.
 Property types
 ==============
 
-``ci_energy`` (``CIEnergy<simde::type::rscf_wf>``) takes the electronic
+CI-FI defines the two property types which name its ``DeterminantSpace``
+class, ``ci_space`` and ``ci_hamiltonian``. The others are SimDE's.
+
+``restricted_correlated_energy``
+(``simde::CorrelatedEnergy<simde::type::rscf_wf>``) takes the electronic
 Hamiltonian and the reference wavefunction and returns the energy. Its inputs
-mirror those of SCF's ``restricted_scf``, with the AOs replaced by the
-reference. ``ci_space`` (``CISpace<simde::type::rscf_wf>``) takes the
-reference and returns a ``cifi::DeterminantSpace``. Both are templated on the
-type of the reference, like SCF's ``SCF`` property type, and are candidates
-for SimDE.
+mirror those of ``simde::restricted_scf``, with the AOs replaced by the
+reference. It is not specific to CI: any correlated method expanded about an
+SCF reference, *e.g.*, MP2 or CC, can satisfy it. ``ci_space``
+(``cifi::property_types::CISpace<simde::type::rscf_wf>``) takes the reference
+and returns a ``cifi::DeterminantSpace``. Both are templated on the type of
+the reference, like ``simde::SCF``.
 
 The other three are ``simde::EvaluateBraKet`` property types:
 
 - ``mos_op_base_mos`` is :math:`\langle p | \hat{o} | q \rangle` for a
   one-electron operator :math:`\hat{o}` and MOs :math:`p` and :math:`q`.
-- ``mo_eri4`` is :math:`(pq|rs)`, with bra and ket ``cifi::type::mos_squared``,
-  the MO analog of ``simde::type::aos_squared``.
+- ``MOERI4`` is :math:`(pq|rs)`, with bra and ket
+  ``simde::type::mos_squared``, the MO analog of ``simde::type::aos_squared``.
 - ``ci_hamiltonian`` is :math:`\langle \Phi_I | \hat{H} | \Phi_J \rangle`
   with ``cifi::DeterminantSpace`` as the bra and ket. This is why
   ``DeterminantSpace`` derives from ``chemist::wavefunction::VectorSpace``:
@@ -147,12 +152,12 @@ The other three are ``simde::EvaluateBraKet`` property types:
 Classes
 =======
 
-``cifi::Determinant`` is a determinant in the occupation number representation:
-one bit string per spin, with bit :math:`p` set when spatial orbital
-:math:`p` is occupied by an electron of that spin. It knows how many orbitals
-there are but not what they are. ``cifi::DeterminantSpace`` pairs an ordered
-list of determinants with the MOs they are built from. The CISD space keeps
-the MOs of the reference, but not its orbital energies, as
+``cifi::OccupationString`` is a determinant in the occupation number
+representation: one bit string per spin, with bit :math:`p` set when spatial
+orbital :math:`p` is occupied by an electron of that spin. It knows how many
+orbitals there are but not what they are. ``cifi::DeterminantSpace`` pairs an
+ordered list of determinants with the MOs they are built from. The CISD space
+keeps the MOs of the reference, but not its orbital energies, as
 ``simde::type::mos``.
 
 Slater-Condon rules
@@ -206,7 +211,9 @@ two places:
   combined, and WTF does not yet convert between them. As in SCF's
   ``Many-Body Driver`` and its XC quadratures, a tensor holding doubles is
   converted to the type of the others, with no uncertainty, and any other
-  mix of types is an error. ``MO integral driver`` and ``MO ERI4`` convert
+  mix of types is an error. The conversions use the helpers in TensorWrapper's
+  ``tensorwrapper/utilities/floating_point_conversion.hpp``, which SCF's XC
+  quadratures share. ``MO integral driver`` and ``MO ERI4`` convert
   the AO integrals or the MO coefficients, so, *e.g.*, the doubles of
   Integrals' ``ERI4`` are combined with the uncertain MOs of QCUP-SCF.
   ``CI Hamiltonian`` converts the MO integrals of the terms of the
@@ -247,11 +254,10 @@ Further Considerations
 - Only the lowest root is returned, and the CI coefficients are discarded,
   as Chemist has no CI wavefunction class yet.
 - References are restricted (closed shell) and no orbitals are frozen.
-- ``DeterminantSpace`` has no Python bindings, so only ``ci_energy`` is
-  exported to Python.
+- ``DeterminantSpace`` has no Python bindings, so ``ci_space`` and
+  ``ci_hamiltonian`` are not exported to Python.
 - There is no module computing the total energy of a chemical system with
-  CI, the counterpart of SCF's ``Many-Body Driver``. It would need SCF's
-  ``restricted_scf`` property type, and so a dependency on SCF. Once
-  ``ci_energy`` (or a generalization of it for correlated methods) moves to
-  SimDE, SCF's ``Many-Body Driver`` can run CI as its correlation step
-  instead.
+  CI, the counterpart of SCF's ``Many-Body Driver``. Since
+  ``restricted_scf`` and ``restricted_correlated_energy`` are both SimDE
+  property types, SCF's ``Many-Body Driver`` can gain a correlation step
+  which runs CI, rather than CI-FI duplicating the driver.

@@ -16,26 +16,17 @@
 
 /** @file braket.hpp
  *
- *  Typedefs of the simde::EvaluateBraKet property types used by CI-FI, in the
- *  style of those in simde/evaluate_braket/evaluate_braket.hpp. Modules
- *  satisfying them compute the tensor representation of an operator in the
- *  MOs or in a space of determinants.
+ *  Typedefs of the simde::EvaluateBraKet property types defined by CI-FI, in
+ *  the style of those in simde/evaluate_braket/evaluate_braket.hpp. Modules
+ *  satisfying them compute the tensor representation of an operator in a
+ *  space of determinants. Those in the MOs are SimDE's, e.g.,
+ *  simde::mos_op_base_mos and simde::MOERI4.
  */
 #pragma once
 #include <cifi/determinant_space.hpp>
-#include <cifi/types.hpp>
 #include <simde/evaluate_braket/evaluate_braket.hpp>
 
 namespace cifi::property_types {
-
-/// Tensor representation of a one-electron operator in the MOs
-using mos_op_base_mos =
-  simde::eval_braket<simde::type::mos, simde::type::op_base_type,
-                     simde::type::mos>;
-
-/// Electron repulsion integrals in the MOs, in chemists' notation
-using mo_eri4 = simde::eval_braket<type::mos_squared, simde::type::v_ee_type,
-                                   type::mos_squared>;
 
 /// Tensor representation of the electronic Hamiltonian in a determinant space
 using ci_hamiltonian =

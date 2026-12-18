@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#include "../tensor_utilities.hpp"
 #include "transform.hpp"
+#include <tensorwrapper/utilities/floating_point_conversion.hpp>
 
 namespace cifi::transform {
 namespace {
@@ -44,8 +44,10 @@ with no uncertainty. Any other combination of types is an error.
 } // namespace
 
 using simde::type::tensor;
+using tensorwrapper::utilities::AsTypeOf;
+using tensorwrapper::utilities::type_guide;
 
-using pt      = cifi::property_types::mo_eri4;
+using pt      = simde::MOERI4;
 using ao_pt   = simde::ERI4;
 using ao_type = simde::type::aos_squared;
 
@@ -69,13 +71,12 @@ MODULE_RUN(MOERI4) {
     ao_braket_type eri_ao(bra, braket.op(), ket);
     const auto& eri = submods.at("AO ERI4").run_as<ao_pt>(eri_ao);
 
-    const auto& like =
-      detail_::type_guide(eri, p_mos.transform(), q_mos.transform(),
-                          r_mos.transform(), s_mos.transform());
-    const detail_::AsTypeOf c_p(p_mos.transform(), like);
-    const detail_::AsTypeOf c_q(q_mos.transform(), like);
-    const detail_::AsTypeOf c_r(r_mos.transform(), like);
-    const detail_::AsTypeOf c_s(s_mos.transform(), like);
+    const auto& like = type_guide(eri, p_mos.transform(), q_mos.transform(),
+                                  r_mos.transform(), s_mos.transform());
+    const AsTypeOf c_p(p_mos.transform(), like);
+    const AsTypeOf c_q(q_mos.transform(), like);
+    const AsTypeOf c_r(r_mos.transform(), like);
+    const AsTypeOf c_s(s_mos.transform(), like);
 
     // The DSL copies both operands of a product before contracting them, so
     // the products are formed with multiplication_assignment instead. The two
@@ -86,7 +87,7 @@ MODULE_RUN(MOERI4) {
     {
         // Tensors of different floating-point types can not be contracted.
         // The converted ERIs are only needed for the first step.
-        const detail_::AsTypeOf eri_t(eri, like);
+        const AsTypeOf eri_t(eri, like);
         t0.multiplication_assignment("p,n,l,s", c_p.get()("m,p"),
                                      eri_t.get()("m,n,l,s"));
     }

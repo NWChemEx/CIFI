@@ -56,25 +56,10 @@ std::vector<FloatType> convert_values(const std::vector<double>& values) {
     return std::vector<FloatType>(values.begin(), values.end());
 }
 
-/// Does @p t hold elements of type @p FloatType?
-template<typename FloatType>
-bool holds(const simde::type::tensor& t) {
-    using tensorwrapper::buffer::make_contiguous;
-    using tensorwrapper::buffer::visit_contiguous_buffer;
-    auto kernel = [](auto values) {
-        using float_type =
-          std::remove_cv_t<typename decltype(values)::value_type>;
-        return std::is_same_v<float_type, FloatType>;
-    };
-    return visit_contiguous_buffer(kernel, make_contiguous(t.buffer()));
-}
-
 /// The value of the scalar tensor @p t, which holds @p FloatType
 template<typename FloatType>
 FloatType scalar_as(const simde::type::tensor& t) {
-    using tensorwrapper::buffer::get_raw_data;
-    using tensorwrapper::buffer::make_contiguous;
-    return get_raw_data<FloatType>(make_contiguous(t.buffer()))[0];
+    return tensorwrapper::utilities::elements<FloatType>(t)[0];
 }
 
 /// Makes a H nucleus at the point @p x, @p y, @p z
@@ -182,10 +167,10 @@ inline auto h2_wave_function() {
 /// The CISD determinants of a two-electron, two-orbital system, in the order
 /// "CISD space" puts them in
 inline auto two_orbital_cisd_determinants() {
-    using cifi::Determinant;
-    return std::vector<Determinant>{
-      Determinant(2, {0}, {0}), Determinant(2, {1}, {0}),
-      Determinant(2, {0}, {1}), Determinant(2, {1}, {1})};
+    using cifi::OccupationString;
+    return std::vector<OccupationString>{
+      OccupationString(2, {0}, {0}), OccupationString(2, {1}, {0}),
+      OccupationString(2, {0}, {1}), OccupationString(2, {1}, {1})};
 }
 
 /** @brief Made up MO integrals of a two-orbital system.

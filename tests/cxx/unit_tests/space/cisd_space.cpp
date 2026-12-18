@@ -18,7 +18,7 @@
 
 using pt = cifi::property_types::ci_space;
 
-using cifi::Determinant;
+using cifi::OccupationString;
 using wf_type   = simde::type::rscf_wf;
 using index_set = typename wf_type::orbital_index_set_type;
 
@@ -57,7 +57,8 @@ TEST_CASE("CISDSpace") {
         REQUIRE(space.orbitals() == mos);
 
         const auto corr = test_cifi::two_orbital_cisd_determinants();
-        REQUIRE(std::vector<Determinant>(space.begin(), space.end()) == corr);
+        REQUIRE(std::vector<OccupationString>(space.begin(), space.end()) ==
+                corr);
     }
 
     SECTION("Four electrons in four orbitals") {
@@ -69,18 +70,18 @@ TEST_CASE("CISDSpace") {
         REQUIRE(space.size() == 27);
 
         // The first determinant of each block
-        REQUIRE(space.at(0) == Determinant(4, {0, 1}, {0, 1}));
-        REQUIRE(space.at(1) == Determinant(4, {2, 1}, {0, 1}));
-        REQUIRE(space.at(5) == Determinant(4, {0, 1}, {2, 1}));
-        REQUIRE(space.at(9) == Determinant(4, {2, 1}, {2, 1}));
-        REQUIRE(space.at(25) == Determinant(4, {2, 3}, {0, 1}));
-        REQUIRE(space.at(26) == Determinant(4, {0, 1}, {2, 3}));
+        REQUIRE(space.at(0) == OccupationString(4, {0, 1}, {0, 1}));
+        REQUIRE(space.at(1) == OccupationString(4, {2, 1}, {0, 1}));
+        REQUIRE(space.at(5) == OccupationString(4, {0, 1}, {2, 1}));
+        REQUIRE(space.at(9) == OccupationString(4, {2, 1}, {2, 1}));
+        REQUIRE(space.at(25) == OccupationString(4, {2, 3}, {0, 1}));
+        REQUIRE(space.at(26) == OccupationString(4, {0, 1}, {2, 3}));
 
         // The order within a block: i, then a, then j, then b
-        REQUIRE(space.at(2) == Determinant(4, {3, 1}, {0, 1}));
-        REQUIRE(space.at(3) == Determinant(4, {0, 2}, {0, 1}));
-        REQUIRE(space.at(10) == Determinant(4, {2, 1}, {3, 1}));
-        REQUIRE(space.at(11) == Determinant(4, {2, 1}, {0, 2}));
+        REQUIRE(space.at(2) == OccupationString(4, {3, 1}, {0, 1}));
+        REQUIRE(space.at(3) == OccupationString(4, {0, 2}, {0, 1}));
+        REQUIRE(space.at(10) == OccupationString(4, {2, 1}, {3, 1}));
+        REQUIRE(space.at(11) == OccupationString(4, {2, 1}, {0, 2}));
 
         // No determinant appears twice
         for(std::size_t i = 0; i < space.size(); ++i)
@@ -92,8 +93,8 @@ TEST_CASE("CISDSpace") {
         const auto psi   = four_orbital_reference(index_set{0, 2});
         const auto space = mod.run_as<pt>(psi);
         REQUIRE(space.size() == 27);
-        REQUIRE(space.at(0) == Determinant(4, {0, 2}, {0, 2}));
-        REQUIRE(space.at(1) == Determinant(4, {1, 2}, {0, 2}));
-        REQUIRE(space.at(25) == Determinant(4, {1, 3}, {0, 2}));
+        REQUIRE(space.at(0) == OccupationString(4, {0, 2}, {0, 2}));
+        REQUIRE(space.at(1) == OccupationString(4, {1, 2}, {0, 2}));
+        REQUIRE(space.at(25) == OccupationString(4, {1, 3}, {0, 2}));
     }
 }

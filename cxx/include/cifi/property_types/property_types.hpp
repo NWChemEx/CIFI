@@ -17,11 +17,10 @@
 /** @file property_types.hpp
  *
  *  Convenience header that includes all of the property types defined by CI-FI.
- *  They are candidates for SimDE once their APIs have settled.
+ *  They are not in SimDE because they name DeterminantSpace, a CI-FI class.
  */
 #pragma once
 #include <cifi/property_types/braket.hpp>
-#include <cifi/property_types/ci_energy.hpp>
 #include <cifi/property_types/ci_space.hpp>
 
 /** @namespace cifi::property_types

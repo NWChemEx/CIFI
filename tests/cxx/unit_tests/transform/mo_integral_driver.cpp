@@ -16,7 +16,7 @@
 
 #include "../../test_cifi.hpp"
 
-using pt    = cifi::property_types::mos_op_base_mos;
+using pt    = simde::mos_op_base_mos;
 using ao_pt = simde::aos_op_base_aos;
 
 using tensorwrapper::operations::approximately_equal;
@@ -79,7 +79,7 @@ TEMPLATE_LIST_TEST_CASE("MOIntegralDriver", "", test_cifi::float_types) {
     const double tol = test_cifi::tolerance<float_type>();
     auto check       = [&](const auto& result) {
         const auto& [o_mo, corr] = result;
-        REQUIRE(test_cifi::holds<float_type>(o_mo));
+        REQUIRE(tensorwrapper::utilities::holds_type<float_type>(o_mo));
         auto corr_t = test_cifi::make_tensor<float_type>({2, 2}, corr);
         REQUIRE(approximately_equal(o_mo, corr_t, tol));
     };

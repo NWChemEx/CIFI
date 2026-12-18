@@ -20,12 +20,10 @@
 
 namespace cifi {
 
-EXPORT_PLUGIN(cifi, CIFI, m) {
-    // Only the property types whose inputs and results have Python bindings
-    // are exported. DeterminantSpace has none (yet), so ci_space and
-    // ci_hamiltonian are C++ only.
-    using namespace cifi::property_types;
-    EXPORT_PROPERTY_TYPE(ci_energy, m);
-}
+// N.B. Only property types whose inputs and results have Python bindings can
+// be exported. DeterminantSpace has none, so CI-FI's ci_space and
+// ci_hamiltonian are C++ only; the other property types its modules satisfy
+// are exported by SimDE.
+EXPORT_PLUGIN(cifi, CIFI, m) {}
 
 } // namespace cifi

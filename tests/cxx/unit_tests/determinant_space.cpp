@@ -17,8 +17,8 @@
 #include "../test_cifi.hpp"
 #include <cifi/determinant_space.hpp>
 
-using cifi::Determinant;
 using cifi::DeterminantSpace;
+using cifi::OccupationString;
 
 TEST_CASE("DeterminantSpace") {
     auto mos  = test_cifi::h2_mos();
@@ -41,7 +41,7 @@ TEST_CASE("DeterminantSpace") {
         }
 
         SECTION("Throws if a determinant has the wrong number of orbitals") {
-            dets.push_back(Determinant(3, {0}, {0}));
+            dets.push_back(OccupationString(3, {0}, {0}));
             REQUIRE_THROWS_AS(DeterminantSpace(mos, dets),
                               std::invalid_argument);
         }
@@ -74,12 +74,12 @@ TEST_CASE("DeterminantSpace") {
     }
 
     SECTION("at") {
-        REQUIRE(space.at(3) == Determinant(2, {1}, {1}));
+        REQUIRE(space.at(3) == OccupationString(2, {1}, {1}));
         REQUIRE_THROWS_AS(space.at(4), std::out_of_range);
     }
 
     SECTION("Iteration") {
-        std::vector<Determinant> visited(space.begin(), space.end());
+        std::vector<OccupationString> visited(space.begin(), space.end());
         REQUIRE(visited == dets);
         REQUIRE(defaulted.begin() == defaulted.end());
     }

@@ -15,7 +15,7 @@
  */
 
 #pragma once
-#include <cifi/determinant.hpp>
+#include <cifi/occupation_string.hpp>
 #include <simde/types.hpp>
 #include <vector>
 
@@ -47,7 +47,7 @@ public:
     using const_orbital_space_reference = const orbital_space_type&;
 
     /// Type of the determinants spanning the space
-    using determinant_type = Determinant;
+    using determinant_type = OccupationString;
 
     /// Type of a read-only reference to a determinant
     using const_reference = const determinant_type&;

@@ -17,11 +17,11 @@
 #include "../../test_cifi.hpp"
 
 using pt       = cifi::property_types::ci_hamiltonian;
-using one_e_pt = cifi::property_types::mos_op_base_mos;
-using two_e_pt = cifi::property_types::mo_eri4;
+using one_e_pt = simde::mos_op_base_mos;
+using two_e_pt = simde::MOERI4;
 
-using cifi::Determinant;
 using cifi::DeterminantSpace;
+using cifi::OccupationString;
 using tensorwrapper::operations::approximately_equal;
 
 using braket_type =
@@ -52,7 +52,7 @@ void set_integrals(pluginplay::Module& mod) {
         return test_cifi::make_tensor<OneEType>({2, 2}, ints.v());
     });
     auto two_e = pluginplay::make_lambda<two_e_pt>([=](const auto& braket) {
-        cifi::type::mos_squared mos2(mos, mos);
+        simde::type::mos_squared mos2(mos, mos);
         REQUIRE(braket.bra() == mos2);
         REQUIRE(braket.ket() == mos2);
         return test_cifi::make_tensor<TwoEType>({2, 2, 2, 2}, ints.eri());
@@ -81,7 +81,7 @@ TEMPLATE_LIST_TEST_CASE("CIHamiltonian", "", test_cifi::float_types) {
     SECTION("Same bra and ket") {
         set_integrals<float_type, float_type>(mod);
         const auto H_CI = mod.run_as<pt>(braket_type(space, H, space));
-        REQUIRE(test_cifi::holds<float_type>(H_CI));
+        REQUIRE(tensorwrapper::utilities::holds_type<float_type>(H_CI));
         REQUIRE(approximately_equal(H_CI, corr, tol));
     }
 
@@ -96,21 +96,21 @@ TEMPLATE_LIST_TEST_CASE("CIHamiltonian", "", test_cifi::float_types) {
         std::vector<double> rows(full.begin(), full.begin() + 4);
         rows.insert(rows.end(), full.begin() + 12, full.end());
         auto corr_rows = test_cifi::make_tensor<float_type>({2, 4}, rows);
-        REQUIRE(test_cifi::holds<float_type>(H_CI));
+        REQUIRE(tensorwrapper::utilities::holds_type<float_type>(H_CI));
         REQUIRE(approximately_equal(H_CI, corr_rows, tol));
     }
 
     SECTION("Double one-electron integrals are converted") {
         set_integrals<double, float_type>(mod);
         const auto H_CI = mod.run_as<pt>(braket_type(space, H, space));
-        REQUIRE(test_cifi::holds<float_type>(H_CI));
+        REQUIRE(tensorwrapper::utilities::holds_type<float_type>(H_CI));
         REQUIRE(approximately_equal(H_CI, corr, tol));
     }
 
     SECTION("Double two-electron integrals are converted") {
         set_integrals<float_type, double>(mod);
         const auto H_CI = mod.run_as<pt>(braket_type(space, H, space));
-        REQUIRE(test_cifi::holds<float_type>(H_CI));
+        REQUIRE(tensorwrapper::utilities::holds_type<float_type>(H_CI));
         REQUIRE(approximately_equal(H_CI, corr, tol));
     }
 

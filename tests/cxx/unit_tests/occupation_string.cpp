@@ -15,16 +15,16 @@
  */
 
 #include "../test_cifi.hpp"
-#include <cifi/determinant.hpp>
+#include <cifi/occupation_string.hpp>
 
-using cifi::Determinant;
+using cifi::OccupationString;
 using cifi::Spin;
-using index_vector = Determinant::index_vector;
+using index_vector = OccupationString::index_vector;
 
-TEST_CASE("Determinant") {
-    Determinant defaulted;
-    Determinant empty(4);
-    Determinant det(4, {0, 2}, {1});
+TEST_CASE("OccupationString") {
+    OccupationString defaulted;
+    OccupationString empty(4);
+    OccupationString det(4, {0, 2}, {1});
 
     SECTION("Ctors") {
         SECTION("Default") {
@@ -46,16 +46,16 @@ TEST_CASE("Determinant") {
         }
 
         SECTION("Occupied orbitals in any order") {
-            REQUIRE(Determinant(4, {2, 0}, {1}) == det);
+            REQUIRE(OccupationString(4, {2, 0}, {1}) == det);
         }
 
         SECTION("Throws if an orbital is out of range") {
-            REQUIRE_THROWS_AS(Determinant(4, {4}, {}), std::out_of_range);
-            REQUIRE_THROWS_AS(Determinant(4, {}, {4}), std::out_of_range);
+            REQUIRE_THROWS_AS(OccupationString(4, {4}, {}), std::out_of_range);
+            REQUIRE_THROWS_AS(OccupationString(4, {}, {4}), std::out_of_range);
         }
 
         SECTION("Throws if an orbital is occupied twice") {
-            REQUIRE_THROWS_AS(Determinant(4, {1, 1}, {}),
+            REQUIRE_THROWS_AS(OccupationString(4, {1, 1}, {}),
                               std::invalid_argument);
         }
     }
@@ -91,18 +91,19 @@ TEST_CASE("Determinant") {
     SECTION("excite") {
         SECTION("Alpha") {
             det.excite(Spin::alpha, 2, 3);
-            REQUIRE(det == Determinant(4, {0, 3}, {1}));
+            REQUIRE(det == OccupationString(4, {0, 3}, {1}));
         }
 
         SECTION("Beta") {
             det.excite(Spin::beta, 1, 0);
-            REQUIRE(det == Determinant(4, {0, 2}, {0}));
+            REQUIRE(det == OccupationString(4, {0, 2}, {0}));
         }
 
         SECTION("Throws if the electron's orbital is empty") {
             REQUIRE_THROWS_AS(det.excite(Spin::alpha, 1, 3),
                               std::invalid_argument);
-            REQUIRE(det == Determinant(4, {0, 2}, {1})); // Strong guarantee
+            REQUIRE(det ==
+                    OccupationString(4, {0, 2}, {1})); // Strong guarantee
         }
 
         SECTION("Throws if the target orbital is occupied") {
@@ -118,35 +119,35 @@ TEST_CASE("Determinant") {
 
     SECTION("excitation_level") {
         REQUIRE(det.excitation_level(det) == 0);
-        REQUIRE(det.excitation_level(Determinant(4, {0, 3}, {1})) == 1);
-        REQUIRE(det.excitation_level(Determinant(4, {0, 3}, {2})) == 2);
-        REQUIRE(det.excitation_level(Determinant(4, {1, 3}, {2})) == 3);
+        REQUIRE(det.excitation_level(OccupationString(4, {0, 3}, {1})) == 1);
+        REQUIRE(det.excitation_level(OccupationString(4, {0, 3}, {2})) == 2);
+        REQUIRE(det.excitation_level(OccupationString(4, {1, 3}, {2})) == 3);
 
         SECTION("Throws if the number of orbitals differs") {
-            Determinant other(5, {0, 2}, {1});
+            OccupationString other(5, {0, 2}, {1});
             REQUIRE_THROWS_AS(det.excitation_level(other),
                               std::invalid_argument);
         }
 
         SECTION("Throws if the number of electrons of a spin differs") {
-            Determinant other(4, {0}, {1, 2});
+            OccupationString other(4, {0}, {1, 2});
             REQUIRE_THROWS_AS(det.excitation_level(other),
                               std::invalid_argument);
         }
     }
 
     SECTION("Comparisons") {
-        REQUIRE(det == Determinant(4, {0, 2}, {1}));
-        REQUIRE_FALSE(det != Determinant(4, {0, 2}, {1}));
+        REQUIRE(det == OccupationString(4, {0, 2}, {1}));
+        REQUIRE_FALSE(det != OccupationString(4, {0, 2}, {1}));
 
         // Different occupations
-        REQUIRE(det != Determinant(4, {0, 2}, {2}));
+        REQUIRE(det != OccupationString(4, {0, 2}, {2}));
 
         // Same occupations of different spins
-        REQUIRE(Determinant(4, {0}, {1}) != Determinant(4, {1}, {0}));
+        REQUIRE(OccupationString(4, {0}, {1}) != OccupationString(4, {1}, {0}));
 
         // Different number of orbitals
-        REQUIRE(det != Determinant(5, {0, 2}, {1}));
-        REQUIRE(defaulted == Determinant(0));
+        REQUIRE(det != OccupationString(5, {0, 2}, {1}));
+        REQUIRE(defaulted == OccupationString(0));
     }
 }

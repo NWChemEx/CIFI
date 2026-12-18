@@ -26,10 +26,10 @@ enum class Spin { alpha, beta };
 
 /** @brief A Slater determinant in the occupation number representation.
  *
- *  A Determinant records which spin orbitals of a set of spatial orbitals are
- *  occupied. Each spin has its own string of occupation bits, such that bit
- *  @f$p@f$ of the @f$\alpha@f$ (@f$\beta@f$) string is set when the
- *  @f$\alpha@f$ (@f$\beta@f$) spin orbital of spatial orbital @f$p@f$ is
+ *  An OccupationString records which spin orbitals of a set of spatial
+ *  orbitals are occupied. Each spin has its own string of occupation bits,
+ *  such that bit @f$p@f$ of the @f$\alpha@f$ (@f$\beta@f$) string is set when
+ *  the @f$\alpha@f$ (@f$\beta@f$) spin orbital of spatial orbital @f$p@f$ is
  *  occupied.
  *
  *  The phase of a determinant is defined by ordering its spin orbitals with
@@ -37,10 +37,13 @@ enum class Spin { alpha, beta };
  *  @f$\beta@f$ spin orbitals, and, within each spin, in ascending order of the
  *  spatial orbitals.
  *
- *  Determinant is a value type. It knows nothing about the spatial orbitals
- *  themselves, only how many of them there are.
+ *  OccupationString is a value type. Unlike chemist::wavefunction::Determinant,
+ *  it is not a chemist::wavefunction::Wavefunction: it knows nothing about the
+ *  spatial orbitals themselves, only how many of them there are. It is meant
+ *  to be the basis of a many-electron space, e.g., a DeterminantSpace, which
+ *  holds the orbitals.
  */
-class Determinant {
+class OccupationString {
 public:
     /// Type used for indexing and counting
     using size_type = std::size_t;
@@ -55,7 +58,7 @@ public:
      *
      *  @throw None No throw guarantee.
      */
-    Determinant() noexcept = default;
+    OccupationString() noexcept = default;
 
     /** @brief Creates a determinant with @p n_orbitals empty orbitals.
      *
@@ -64,7 +67,7 @@ public:
      *  @throw std::bad_alloc if there is a problem allocating the occupation
      *                        strings. Strong throw guarantee.
      */
-    explicit Determinant(size_type n_orbitals);
+    explicit OccupationString(size_type n_orbitals);
 
     /** @brief Creates a determinant with the given occupied orbitals.
      *
@@ -81,8 +84,8 @@ public:
      *  @throw std::bad_alloc if there is a problem allocating the occupation
      *                        strings. Strong throw guarantee.
      */
-    Determinant(size_type n_orbitals, const index_vector& alpha,
-                const index_vector& beta);
+    OccupationString(size_type n_orbitals, const index_vector& alpha,
+                     const index_vector& beta);
 
     /** @brief The number of spatial orbitals.
      *
@@ -173,7 +176,7 @@ public:
      *                               electrons of either spin, than *this.
      *                               Strong throw guarantee.
      */
-    size_type excitation_level(const Determinant& other) const;
+    size_type excitation_level(const OccupationString& other) const;
 
     /** @brief Is *this value equal to @p rhs?
      *
@@ -186,7 +189,7 @@ public:
      *
      *  @throw None No throw guarantee.
      */
-    bool operator==(const Determinant& rhs) const noexcept {
+    bool operator==(const OccupationString& rhs) const noexcept {
         return m_alpha_ == rhs.m_alpha_ && m_beta_ == rhs.m_beta_;
     }
 
@@ -198,7 +201,7 @@ public:
      *
      *  @throw None No throw guarantee.
      */
-    bool operator!=(const Determinant& rhs) const noexcept {
+    bool operator!=(const OccupationString& rhs) const noexcept {
         return !(*this == rhs);
     }
 

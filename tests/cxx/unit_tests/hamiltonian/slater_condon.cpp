@@ -19,7 +19,7 @@
 #include <cmath>
 
 using Catch::Matchers::WithinAbs;
-using cifi::Determinant;
+using cifi::OccupationString;
 using cifi::Spin;
 using cifi::hamiltonian::Excitation;
 using cifi::hamiltonian::find_excitation;
@@ -69,7 +69,7 @@ TEST_CASE("find_excitation") {
       b1{1, Spin::beta};
 
     SECTION("No excitation") {
-        Determinant det(4, {0, 1}, {0});
+        OccupationString det(4, {0, 1}, {0});
         auto ex = find_excitation(det, det);
         REQUIRE(ex.holes.empty());
         REQUIRE(ex.particles.empty());
@@ -77,8 +77,8 @@ TEST_CASE("find_excitation") {
     }
 
     SECTION("Single excitation, no electrons passed") {
-        auto ex = find_excitation(Determinant(4, {0, 1}, {0}),
-                                  Determinant(4, {2, 1}, {0}));
+        auto ex = find_excitation(OccupationString(4, {0, 1}, {0}),
+                                  OccupationString(4, {2, 1}, {0}));
         // The ket's 2 must pass its 1 to reach the front
         REQUIRE(ex.holes == spin_orbitals{a0});
         REQUIRE(ex.particles == spin_orbitals{a2});
@@ -86,16 +86,16 @@ TEST_CASE("find_excitation") {
     }
 
     SECTION("Single excitation, beta") {
-        auto ex =
-          find_excitation(Determinant(4, {0}, {0}), Determinant(4, {0}, {1}));
+        auto ex = find_excitation(OccupationString(4, {0}, {0}),
+                                  OccupationString(4, {0}, {1}));
         REQUIRE(ex.holes == spin_orbitals{b0});
         REQUIRE(ex.particles == spin_orbitals{b1});
         REQUIRE(ex.phase == 1.0);
     }
 
     SECTION("Same-spin double excitation") {
-        auto ex = find_excitation(Determinant(4, {0, 1}, {}),
-                                  Determinant(4, {2, 3}, {}));
+        auto ex = find_excitation(OccupationString(4, {0, 1}, {}),
+                                  OccupationString(4, {2, 3}, {}));
         REQUIRE(ex.holes == spin_orbitals{a0, a1});
         REQUIRE(ex.particles == spin_orbitals{a2, a3});
         REQUIRE(ex.phase == 1.0);
@@ -103,17 +103,17 @@ TEST_CASE("find_excitation") {
 
     SECTION("Opposite-spin double excitation") {
         // |0a 1a 0b> -> |1a 2a 1b>: the ket's 2a passes its 1a
-        auto ex = find_excitation(Determinant(4, {0, 1}, {0}),
-                                  Determinant(4, {1, 2}, {1}));
+        auto ex = find_excitation(OccupationString(4, {0, 1}, {0}),
+                                  OccupationString(4, {1, 2}, {1}));
         REQUIRE(ex.holes == spin_orbitals{a0, b0});
         REQUIRE(ex.particles == spin_orbitals{a2, b1});
         REQUIRE(ex.phase == -1.0);
     }
 
     SECTION("Throws if the determinants are incompatible") {
-        REQUIRE_THROWS_AS(
-          find_excitation(Determinant(4, {0}, {0}), Determinant(4, {0, 1}, {})),
-          std::invalid_argument);
+        REQUIRE_THROWS_AS(find_excitation(OccupationString(4, {0}, {0}),
+                                          OccupationString(4, {0, 1}, {})),
+                          std::invalid_argument);
     }
 }
 
@@ -141,15 +141,15 @@ TEMPLATE_LIST_TEST_CASE("matrix_element", "", test_cifi::float_types) {
 
     SECTION("Same-spin exchange") {
         // |0a 1a>, i.e., the triplet: h00 + h11 + (00|11) - (01|10)
-        Determinant triplet(2, {0, 1}, {});
+        OccupationString triplet(2, {0, 1}, {});
         const auto corr_e = ints.h00() + ints.h11() + ints.c - ints.d;
         const auto value  = matrix_element(triplet, triplet, mo_ints);
         REQUIRE_THAT(center(value), WithinAbs(corr_e, tol));
     }
 
     SECTION("Determinants with different numbers of electrons of a spin") {
-        Determinant ab(2, {0}, {0});
-        Determinant aa(2, {0, 1}, {});
+        OccupationString ab(2, {0}, {0});
+        OccupationString aa(2, {0, 1}, {});
         REQUIRE(center(matrix_element(ab, aa, mo_ints)) == 0.0);
     }
 
@@ -158,13 +158,13 @@ TEMPLATE_LIST_TEST_CASE("matrix_element", "", test_cifi::float_types) {
         // never read for it
         ints_type ints6(6, std::vector<float_type>(36, float_type(1.0)),
                         std::vector<float_type>(1296, float_type(1.0)));
-        Determinant bra(6, {0, 1}, {0});
-        Determinant ket(6, {2, 3}, {4});
+        OccupationString bra(6, {0, 1}, {0});
+        OccupationString ket(6, {2, 3}, {4});
         REQUIRE(center(matrix_element(bra, ket, ints6)) == 0.0);
     }
 
     SECTION("Throws if the number of orbitals differs") {
-        Determinant det(3, {0}, {0});
+        OccupationString det(3, {0}, {0});
         REQUIRE_THROWS_AS(matrix_element(det, det, mo_ints),
                           std::invalid_argument);
     }
@@ -184,13 +184,14 @@ TEST_CASE("matrix_element with uncertain integrals") {
 
     // 2 h00 + (00|00). Both electrons see the same h00, so its uncertainty
     // is doubled rather than added in quadrature.
-    Determinant ref(2, {0}, {0});
+    OccupationString ref(2, {0}, {0});
     const auto value = matrix_element(ref, ref, mo_ints);
     REQUIRE_THAT(value.mean(), WithinAbs(2.0 * ints.h00() + ints.a, 1E-14));
     REQUIRE_THAT(value.sd(), WithinAbs(std::hypot(2.0 * 0.02, 0.01), 1E-14));
 
     // <00|H|01> = h01 + (00|01) is certain
-    const auto r_s = matrix_element(ref, Determinant(2, {0}, {1}), mo_ints);
+    const auto r_s =
+      matrix_element(ref, OccupationString(2, {0}, {1}), mo_ints);
     REQUIRE_THAT(r_s.mean(), WithinAbs(ints.h01() + ints.e, 1E-14));
     REQUIRE(r_s.sd() == 0.0);
 }

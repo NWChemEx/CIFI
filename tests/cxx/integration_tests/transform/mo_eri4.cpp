@@ -17,11 +17,11 @@
 #include "../integration_tests.hpp"
 #include <cmath>
 
-using pt       = cifi::property_types::mo_eri4;
-using one_e_pt = cifi::property_types::mos_op_base_mos;
+using pt       = simde::MOERI4;
+using one_e_pt = simde::mos_op_base_mos;
 using Catch::Matchers::WithinAbs;
 
-using mos_squared = cifi::type::mos_squared;
+using mos_squared = simde::type::mos_squared;
 using braket_type =
   simde::type::braket<mos_squared, simde::type::v_ee_type, mos_squared>;
 using one_e_braket =

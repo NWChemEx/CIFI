@@ -22,7 +22,7 @@ namespace cifi::hamiltonian {
 namespace {
 
 using size_type   = std::size_t;
-using bitset_type = Determinant::bitset_type;
+using bitset_type = OccupationString::bitset_type;
 
 constexpr Spin spins[] = {Spin::alpha, Spin::beta};
 
@@ -55,8 +55,8 @@ size_type move_to_front(const bitset_type& bits, const bitset_type& det,
 }
 
 /// The spin orbitals occupied in both @p bra and @p ket
-std::vector<SpinOrbital> common_occupied(const Determinant& bra,
-                                         const Determinant& ket) {
+std::vector<SpinOrbital> common_occupied(const OccupationString& bra,
+                                         const OccupationString& ket) {
     std::vector<SpinOrbital> rv;
     for(auto spin : spins) {
         const auto common = bra.occupations(spin) & ket.occupations(spin);
@@ -69,7 +69,7 @@ std::vector<SpinOrbital> common_occupied(const Determinant& bra,
 }
 
 /// Does @p bra have the same number of electrons of each spin as @p ket?
-bool same_electrons(const Determinant& bra, const Determinant& ket) {
+bool same_electrons(const OccupationString& bra, const OccupationString& ket) {
     for(auto spin : spins)
         if(bra.n_electrons(spin) != ket.n_electrons(spin)) return false;
     return true;
@@ -89,7 +89,7 @@ FloatType spin_eri(const MOIntegrals<FloatType>& ints, const SpinOrbital& p,
 
 /// The energy of @p det, @f$\sum_m h_{mm} + \sum_{m<n}\langle mn||mn\rangle@f$
 template<typename FloatType>
-FloatType same_determinant(const Determinant& det,
+FloatType same_determinant(const OccupationString& det,
                            const MOIntegrals<FloatType>& ints) {
     const auto occ = common_occupied(det, det);
     FloatType value(0.0);
@@ -106,8 +106,8 @@ FloatType same_determinant(const Determinant& det,
 
 /// @f$h_{mp} + \sum_n\langle mn||pn\rangle@f$, with phase, for m -> p
 template<typename FloatType>
-FloatType single_excitation(const Determinant& bra, const Determinant& ket,
-                            const Excitation& ex,
+FloatType single_excitation(const OccupationString& bra,
+                            const OccupationString& ket, const Excitation& ex,
                             const MOIntegrals<FloatType>& ints) {
     const auto& m = ex.holes[0];
     const auto& p = ex.particles[0];
@@ -144,7 +144,8 @@ MOIntegrals<FloatType>::MOIntegrals(size_type n_orbitals, vector_type h,
     }
 }
 
-Excitation find_excitation(const Determinant& bra, const Determinant& ket) {
+Excitation find_excitation(const OccupationString& bra,
+                           const OccupationString& ket) {
     bra.excitation_level(ket); // Throws if bra and ket are incompatible
 
     Excitation rv;
@@ -161,7 +162,8 @@ Excitation find_excitation(const Determinant& bra, const Determinant& ket) {
 }
 
 template<typename FloatType>
-FloatType matrix_element(const Determinant& bra, const Determinant& ket,
+FloatType matrix_element(const OccupationString& bra,
+                         const OccupationString& ket,
                          const MOIntegrals<FloatType>& ints) {
     if(bra.n_orbitals() != ints.n_orbitals() ||
        ket.n_orbitals() != ints.n_orbitals()) {
@@ -179,9 +181,10 @@ FloatType matrix_element(const Determinant& bra, const Determinant& ket,
     }
 }
 
-#define INSTANTIATE_SLATER_CONDON(FloatType)                                  \
-    template class MOIntegrals<FloatType>;                                    \
-    template FloatType matrix_element(const Determinant&, const Determinant&, \
+#define INSTANTIATE_SLATER_CONDON(FloatType)                   \
+    template class MOIntegrals<FloatType>;                     \
+    template FloatType matrix_element(const OccupationString&, \
+                                      const OccupationString&, \
                                       const MOIntegrals<FloatType>&)
 
 TW_APPLY_FLOATING_POINT_TYPES(INSTANTIATE_SLATER_CONDON);
