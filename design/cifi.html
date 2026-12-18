@@ -160,7 +160,7 @@ are:</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CISD</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">cifi::property_types::ci_energy</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simde::restricted_correlated_energy</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">Determinant</span> <span class="pre">space</span></code> (<code class="docutils literal notranslate"><span class="pre">CISD</span> <span class="pre">space</span></code>), <code class="docutils literal notranslate"><span class="pre">CI</span> <span class="pre">Hamiltonian</span></code>
 (<code class="docutils literal notranslate"><span class="pre">CI</span> <span class="pre">Hamiltonian</span></code>), <code class="docutils literal notranslate"><span class="pre">Eigensolver</span></code> (SCF’s <code class="docutils literal notranslate"><span class="pre">Eigen</span> <span class="pre">Solve</span></code>)</p></td>
 </tr>
@@ -174,11 +174,11 @@ are:</p>
 <code class="docutils literal notranslate"><span class="pre">Two-electron</span> <span class="pre">integrals</span></code> (<code class="docutils literal notranslate"><span class="pre">MO</span> <span class="pre">ERI4</span></code>)</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MO</span> <span class="pre">integral</span> <span class="pre">driver</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">cifi::property_types::mos_op_base_mos</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simde::mos_op_base_mos</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">AO</span> <span class="pre">integrals</span></code> (Integrals’ <code class="docutils literal notranslate"><span class="pre">AO</span> <span class="pre">integral</span> <span class="pre">driver</span></code>)</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MO</span> <span class="pre">ERI4</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">cifi::property_types::mo_eri4</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simde::MOERI4</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">AO</span> <span class="pre">ERI4</span></code> (Integrals’ <code class="docutils literal notranslate"><span class="pre">ERI4</span></code>)</p></td>
 </tr>
 </tbody>
@@ -198,19 +198,23 @@ them.</p>
 </section>
 <section id="property-types">
 <h3>Property types<a class="headerlink" href="#property-types" title="Link to this heading"></a></h3>
-<p><code class="docutils literal notranslate"><span class="pre">ci_energy</span></code> (<code class="docutils literal notranslate"><span class="pre">CIEnergy&lt;simde::type::rscf_wf&gt;</span></code>) takes the electronic
+<p>CI-FI defines the two property types which name its <code class="docutils literal notranslate"><span class="pre">DeterminantSpace</span></code>
+class, <code class="docutils literal notranslate"><span class="pre">ci_space</span></code> and <code class="docutils literal notranslate"><span class="pre">ci_hamiltonian</span></code>. The others are SimDE’s.</p>
+<p><code class="docutils literal notranslate"><span class="pre">restricted_correlated_energy</span></code>
+(<code class="docutils literal notranslate"><span class="pre">simde::CorrelatedEnergy&lt;simde::type::rscf_wf&gt;</span></code>) takes the electronic
 Hamiltonian and the reference wavefunction and returns the energy. Its inputs
-mirror those of SCF’s <code class="docutils literal notranslate"><span class="pre">restricted_scf</span></code>, with the AOs replaced by the
-reference. <code class="docutils literal notranslate"><span class="pre">ci_space</span></code> (<code class="docutils literal notranslate"><span class="pre">CISpace&lt;simde::type::rscf_wf&gt;</span></code>) takes the
-reference and returns a <code class="docutils literal notranslate"><span class="pre">cifi::DeterminantSpace</span></code>. Both are templated on the
-type of the reference, like SCF’s <code class="docutils literal notranslate"><span class="pre">SCF</span></code> property type, and are candidates
-for SimDE.</p>
+mirror those of <code class="docutils literal notranslate"><span class="pre">simde::restricted_scf</span></code>, with the AOs replaced by the
+reference. It is not specific to CI: any correlated method expanded about an
+SCF reference, <em>e.g.</em>, MP2 or CC, can satisfy it. <code class="docutils literal notranslate"><span class="pre">ci_space</span></code>
+(<code class="docutils literal notranslate"><span class="pre">cifi::property_types::CISpace&lt;simde::type::rscf_wf&gt;</span></code>) takes the reference
+and returns a <code class="docutils literal notranslate"><span class="pre">cifi::DeterminantSpace</span></code>. Both are templated on the type of
+the reference, like <code class="docutils literal notranslate"><span class="pre">simde::SCF</span></code>.</p>
 <p>The other three are <code class="docutils literal notranslate"><span class="pre">simde::EvaluateBraKet</span></code> property types:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">mos_op_base_mos</span></code> is <span class="math notranslate nohighlight">\(\langle p | \hat{o} | q \rangle\)</span> for a
 one-electron operator <span class="math notranslate nohighlight">\(\hat{o}\)</span> and MOs <span class="math notranslate nohighlight">\(p\)</span> and <span class="math notranslate nohighlight">\(q\)</span>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">mo_eri4</span></code> is <span class="math notranslate nohighlight">\((pq|rs)\)</span>, with bra and ket <code class="docutils literal notranslate"><span class="pre">cifi::type::mos_squared</span></code>,
-the MO analog of <code class="docutils literal notranslate"><span class="pre">simde::type::aos_squared</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MOERI4</span></code> is <span class="math notranslate nohighlight">\((pq|rs)\)</span>, with bra and ket
+<code class="docutils literal notranslate"><span class="pre">simde::type::mos_squared</span></code>, the MO analog of <code class="docutils literal notranslate"><span class="pre">simde::type::aos_squared</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">ci_hamiltonian</span></code> is <span class="math notranslate nohighlight">\(\langle \Phi_I | \hat{H} | \Phi_J \rangle\)</span>
 with <code class="docutils literal notranslate"><span class="pre">cifi::DeterminantSpace</span></code> as the bra and ket. This is why
 <code class="docutils literal notranslate"><span class="pre">DeterminantSpace</span></code> derives from <code class="docutils literal notranslate"><span class="pre">chemist::wavefunction::VectorSpace</span></code>:
@@ -221,12 +225,12 @@ representation of the Fock operator in the AOs.</p></li>
 </section>
 <section id="classes">
 <h3>Classes<a class="headerlink" href="#classes" title="Link to this heading"></a></h3>
-<p><code class="docutils literal notranslate"><span class="pre">cifi::Determinant</span></code> is a determinant in the occupation number representation:
-one bit string per spin, with bit <span class="math notranslate nohighlight">\(p\)</span> set when spatial orbital
-<span class="math notranslate nohighlight">\(p\)</span> is occupied by an electron of that spin. It knows how many orbitals
-there are but not what they are. <code class="docutils literal notranslate"><span class="pre">cifi::DeterminantSpace</span></code> pairs an ordered
-list of determinants with the MOs they are built from. The CISD space keeps
-the MOs of the reference, but not its orbital energies, as
+<p><code class="docutils literal notranslate"><span class="pre">cifi::OccupationString</span></code> is a determinant in the occupation number
+representation: one bit string per spin, with bit <span class="math notranslate nohighlight">\(p\)</span> set when spatial
+orbital <span class="math notranslate nohighlight">\(p\)</span> is occupied by an electron of that spin. It knows how many
+orbitals there are but not what they are. <code class="docutils literal notranslate"><span class="pre">cifi::DeterminantSpace</span></code> pairs an
+ordered list of determinants with the MOs they are built from. The CISD space
+keeps the MOs of the reference, but not its orbital energies, as
 <code class="docutils literal notranslate"><span class="pre">simde::type::mos</span></code>.</p>
 </section>
 <section id="slater-condon-rules">
@@ -272,7 +276,9 @@ two places:</p>
 combined, and WTF does not yet convert between them. As in SCF’s
 <code class="docutils literal notranslate"><span class="pre">Many-Body</span> <span class="pre">Driver</span></code> and its XC quadratures, a tensor holding doubles is
 converted to the type of the others, with no uncertainty, and any other
-mix of types is an error. <code class="docutils literal notranslate"><span class="pre">MO</span> <span class="pre">integral</span> <span class="pre">driver</span></code> and <code class="docutils literal notranslate"><span class="pre">MO</span> <span class="pre">ERI4</span></code> convert
+mix of types is an error. The conversions use the helpers in TensorWrapper’s
+<code class="docutils literal notranslate"><span class="pre">tensorwrapper/utilities/floating_point_conversion.hpp</span></code>, which SCF’s XC
+quadratures share. <code class="docutils literal notranslate"><span class="pre">MO</span> <span class="pre">integral</span> <span class="pre">driver</span></code> and <code class="docutils literal notranslate"><span class="pre">MO</span> <span class="pre">ERI4</span></code> convert
 the AO integrals or the MO coefficients, so, <em>e.g.</em>, the doubles of
 Integrals’ <code class="docutils literal notranslate"><span class="pre">ERI4</span></code> are combined with the uncertain MOs of QCUP-SCF.
 <code class="docutils literal notranslate"><span class="pre">CI</span> <span class="pre">Hamiltonian</span></code> converts the MO integrals of the terms of the
@@ -313,14 +319,13 @@ another module for <code class="docutils literal notranslate"><span class="pre">
 <li><p>Only the lowest root is returned, and the CI coefficients are discarded,
 as Chemist has no CI wavefunction class yet.</p></li>
 <li><p>References are restricted (closed shell) and no orbitals are frozen.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">DeterminantSpace</span></code> has no Python bindings, so only <code class="docutils literal notranslate"><span class="pre">ci_energy</span></code> is
-exported to Python.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DeterminantSpace</span></code> has no Python bindings, so <code class="docutils literal notranslate"><span class="pre">ci_space</span></code> and
+<code class="docutils literal notranslate"><span class="pre">ci_hamiltonian</span></code> are not exported to Python.</p></li>
 <li><p>There is no module computing the total energy of a chemical system with
-CI, the counterpart of SCF’s <code class="docutils literal notranslate"><span class="pre">Many-Body</span> <span class="pre">Driver</span></code>. It would need SCF’s
-<code class="docutils literal notranslate"><span class="pre">restricted_scf</span></code> property type, and so a dependency on SCF. Once
-<code class="docutils literal notranslate"><span class="pre">ci_energy</span></code> (or a generalization of it for correlated methods) moves to
-SimDE, SCF’s <code class="docutils literal notranslate"><span class="pre">Many-Body</span> <span class="pre">Driver</span></code> can run CI as its correlation step
-instead.</p></li>
+CI, the counterpart of SCF’s <code class="docutils literal notranslate"><span class="pre">Many-Body</span> <span class="pre">Driver</span></code>. Since
+<code class="docutils literal notranslate"><span class="pre">restricted_scf</span></code> and <code class="docutils literal notranslate"><span class="pre">restricted_correlated_energy</span></code> are both SimDE
+property types, SCF’s <code class="docutils literal notranslate"><span class="pre">Many-Body</span> <span class="pre">Driver</span></code> can gain a correlation step
+which runs CI, rather than CI-FI duplicating the driver.</p></li>
 </ul>
 </section>
 </section>

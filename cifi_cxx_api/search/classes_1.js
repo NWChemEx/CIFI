@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['determinant_0',['Determinant',['../classcifi_1_1Determinant.html',1,'cifi']]],
-  ['determinantspace_1',['DeterminantSpace',['../classcifi_1_1DeterminantSpace.html',1,'cifi']]]
+  ['excitation_0',['Excitation',['../structcifi_1_1hamiltonian_1_1Excitation.html',1,'cifi::hamiltonian']]]
 ];

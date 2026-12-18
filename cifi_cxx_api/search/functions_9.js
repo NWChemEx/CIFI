@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['matrix_5felement_0',['matrix_element',['../namespacecifi_1_1hamiltonian.html#aaa6b08d4b194d009cb2f9de08d30bafd',1,'cifi::hamiltonian']]],
-  ['mointegrals_1',['MOIntegrals',['../classcifi_1_1hamiltonian_1_1MOIntegrals.html#a2507569771a7dc56fd1304ab6a65896a',1,'cifi::hamiltonian::MOIntegrals']]]
+  ['n_5felectrons_0',['n_electrons',['../classcifi_1_1OccupationString.html#ac727c0ec6b932082a059faba46671ce2',1,'cifi::OccupationString']]],
+  ['n_5forbitals_1',['n_orbitals',['../classcifi_1_1OccupationString.html#a2bde00a06fd872215d80dd55ed69193c',1,'cifi::OccupationString::n_orbitals()'],['../classcifi_1_1hamiltonian_1_1MOIntegrals.html#a7f48331cb58f2e2ebfa7dc83e2546168',1,'cifi::hamiltonian::MOIntegrals::n_orbitals()']]]
 ];

@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['size_5ftype_0',['size_type',['../classcifi_1_1Determinant.html#a611b7b68f6466b1e1b82af9db9c858d1',1,'cifi::Determinant::size_type'],['../classcifi_1_1hamiltonian_1_1MOIntegrals.html#ab7eccbf4cda99108edfd3fd4f7b218d0',1,'cifi::hamiltonian::MOIntegrals::size_type']]]
+  ['value_5ftype_0',['value_type',['../classcifi_1_1hamiltonian_1_1MOIntegrals.html#ab0f1b3504481c249681bab6b5e227a50',1,'cifi::hamiltonian::MOIntegrals']]],
+  ['vector_5ftype_1',['vector_type',['../classcifi_1_1hamiltonian_1_1MOIntegrals.html#a78e8f2be4e64406a1616a1f0f84a441a',1,'cifi::hamiltonian::MOIntegrals']]]
 ];

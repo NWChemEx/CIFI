@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['index_5fvector_0',['index_vector',['../classcifi_1_1Determinant.html#a40e41ec5ea80026e90ddb4a3f4c635a7',1,'cifi::Determinant']]],
-  ['is_5foccupied_1',['is_occupied',['../classcifi_1_1Determinant.html#abbe979d14067a9da6fccd3c7044ab93a',1,'cifi::Determinant']]]
+  ['matrix_5felement_0',['matrix_element',['../namespacecifi_1_1hamiltonian.html#a351028db38a56d95ce118f26f78bca4b',1,'cifi::hamiltonian']]],
+  ['mointegrals_1',['mointegrals',['../classcifi_1_1hamiltonian_1_1MOIntegrals.html',1,'cifi::hamiltonian::MOIntegrals&lt; FloatType &gt;'],['../classcifi_1_1hamiltonian_1_1MOIntegrals.html#a2507569771a7dc56fd1304ab6a65896a',1,'cifi::hamiltonian::MOIntegrals::MOIntegrals()']]]
 ];

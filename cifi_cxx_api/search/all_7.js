@@ -1,6 +1,5 @@
 var searchData=
 [
-  ['h_0',['h',['../classcifi_1_1hamiltonian_1_1MOIntegrals.html#a911b07ce0d3e7859b689c7412cbf13f6',1,'cifi::hamiltonian::MOIntegrals']]],
-  ['holds_5fdoubles_1',['holds_doubles',['../tensor__utilities_8hpp.html#aa87b7872c1915f77fd6df5dbe88617ad',1,'cifi::detail_']]],
-  ['holes_2',['holes',['../structcifi_1_1hamiltonian_1_1Excitation.html#ab874a413e592591324e4a95b728ba19a',1,'cifi::hamiltonian::Excitation']]]
+  ['index_5fvector_0',['index_vector',['../classcifi_1_1OccupationString.html#acf574df4901f0cebbe9883d23e79760c',1,'cifi::OccupationString']]],
+  ['is_5foccupied_1',['is_occupied',['../classcifi_1_1OccupationString.html#a0eefc63955345b9230174cbc7e3c7478',1,'cifi::OccupationString']]]
 ];
